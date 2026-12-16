@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>障害ローグライク</title>
+<meta name="claude:search" content="IT運用の夜間当番になって、分かれ道のマップで次の夜を選びながら7夜を乗り切るリアルタイムのローグライクゲーム。静かな夜、保守作業の夜、リリースの夜、台風の夜、キャンペーンの夜など危険度の違う夜を選び、荒れる夜ほどレアカードが手に入る。監視・冗長化・自動化のカードを組み合わせると、オブザーバビリティや自己修復、自動ロールバックなどのコンボが成立して障害が自然に片づく。止まらない時計、調査中は怪しいログを選び、対処中は手順を並べる待ち時間のミニ作業、手が空かないときの自動早送り、Slack風の催促チャット、限られた当番の割り振り。障害対応やSREの用語を遊びながら覚えられるiPad向けのゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090d15;--p1:#0f1522;--p2:#141c2c;--p3:#1a2438;--ln:#233049;--ink:#e9eef7;--mut:#94a3ba;--dim:#64738c;--acc:#33c6ff;--crit:#ff4d6a;--warn:#ffb21f;--ok:#2ed68a;--mit:#5b9dff;--num:"Inter Tight","Noto Sans JP",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;background:var(--p3);border:1px solid var(--ln);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);color:#04121c;border-color:var(--acc)}
+.btn.big{min-height:56px;font-size:18px;padding:12px 26px}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;line-height:1.6;white-space:nowrap}
+.p-crit{background:color-mix(in srgb,var(--crit) 22%,transparent);color:#ff8fa3}
+.p-warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:#ffd27a}
+.p-mit{background:color-mix(in srgb,var(--mit) 22%,transparent);color:#a9c9ff}
+.p-ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:#8ff0bf}
+.p-new{background:var(--acc);color:#04121c}
+
+/* title */
+.title{min-height:100vh;display:grid;align-content:center;gap:28px;padding-block:28px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero svg{width:100%;height:auto;display:block;border-radius:22px}
+.hero h1{font-size:clamp(38px,6vw,56px);line-height:1.05;margin:0 0 12px;font-weight:900;letter-spacing:.01em}
+.hero p{color:var(--mut);margin:0 0 20px;max-width:34em}
+.starts{display:flex;flex-wrap:wrap;gap:10px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.how div{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.how b{display:block;font-size:15px;margin-bottom:4px}
+.how span{color:var(--mut);font-size:14px}
+.rec{color:var(--mut);font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* hud */
+.hud{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);padding-top:env(safe-area-inset-top,0px)}
+.hud .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:10px}
+.nt{font-weight:700;color:var(--mut);font-size:14px}
+.nt b{color:var(--ink);font-size:22px;font-family:var(--num)}
+.clk{font-family:var(--num);font-weight:800;font-size:30px;line-height:1}
+.bud{flex:1 1 220px;display:grid;gap:4px;position:relative}
+.bud .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.bud .lb b{color:var(--ink);font-family:var(--num);font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--p3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.hit{position:absolute;right:0;top:-18px;font-family:var(--num);font-weight:800;color:var(--crit);font-size:22px;animation:hit 1.4s forwards;pointer-events:none}
+@keyframes hit{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.res{display:flex;gap:14px;align-items:center}
+.res .k{font-size:12px;color:var(--mut);display:block}
+.ppl{display:flex;gap:4px}
+.ppl svg{width:26px;height:26px}
+.ppl .off{opacity:.25}
+.phn{font-family:var(--num);font-weight:800;font-size:18px}
+.ib{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);font-size:14px;font-weight:700}
+
+/* board */
+.board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;padding-block:14px 150px}
+@media(max-width:880px){.board{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--p1);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;color:var(--mut)}
+.ph b{color:var(--ink);font-size:15px}
+.map svg{display:block;width:100%;height:auto}
+.nd{cursor:pointer}
+.nd rect{fill:var(--p2);stroke:var(--ln);stroke-width:2}
+.nd .nm{fill:var(--ink);font-weight:700;text-anchor:middle}
+.nd .ss{fill:var(--mut);text-anchor:middle}
+.nd .dot{fill:var(--ok)}
+.nd.s-crit rect{stroke:var(--crit);fill:#2a1220}
+.nd.s-crit .dot{fill:var(--crit)}
+.nd.s-crit .ss{fill:#ff8fa3}
+.nd.s-warn rect{stroke:var(--warn);fill:#2a2110}
+.nd.s-warn .dot{fill:var(--warn)}
+.nd.s-warn .ss{fill:#ffd27a}
+.nd.s-mit rect{stroke:var(--mit)}
+.nd.s-mit .dot{fill:var(--mit)}
+.nd.s-crit rect{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+.ed{stroke:#2b3a57;stroke-width:3;fill:none}
+.ed.bad{stroke:var(--crit);stroke-dasharray:8 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+.side{display:grid;gap:14px;align-content:start}
+.als{display:grid;gap:10px;padding:12px}
+.al{display:grid;gap:6px;text-align:left;width:100%;padding:12px 14px;border-radius:14px;background:var(--p2);border:1px solid var(--ln);border-left:5px solid var(--warn)}
+.al.crit{border-left-color:var(--crit)}
+.al.mit{border-left-color:var(--mit)}
+.al .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.al .an{font-family:var(--num);font-weight:500;color:#c8d3e6}
+.al .nm{font-weight:700;font-size:17px;line-height:1.3}
+.al .ft{display:flex;justify-content:space-between;align-items:end;gap:10px;font-size:13px;color:var(--mut)}
+.al .ft svg{width:120px;height:30px;flex:none}
+.al .dm{font-family:var(--num);font-weight:800;color:#ff8fa3;font-size:15px}
+.calm{padding:22px 14px;color:var(--mut);text-align:center}
+.done{padding:0 12px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.done span{font-size:13px;color:var(--mut);background:var(--p2);border-radius:99px;padding:3px 10px}
+.feed{padding:8px 14px 12px;display:grid;gap:4px;font-size:14px;max-height:220px;overflow:auto}
+.feed div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;color:var(--mut)}
+.feed div b{font-family:var(--num);color:var(--dim);font-weight:500}
+.feed .g{color:#8ff0bf}.feed .r{color:#ff8fa3}.feed .y{color:#ffd27a}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--p1) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}
+.coach{flex:1;font-size:15px;color:#cfe6ff;display:flex;gap:10px;align-items:center}
+.coach i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#04121c;font-style:normal;font-weight:900;display:grid;place-items:center}
+.proj{font-size:13px;color:var(--mut);text-align:right}
+.proj b{font-family:var(--num);color:#ff8fa3}
+@media(max-width:520px){.proj{display:none}.coach{font-size:14px}}
+
+/* sheet */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(3,6,12,.66);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:20px 20px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@media(min-width:900px){.veil{align-items:center}.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.sh-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.sh-h h2{margin:4px 0 0;font-size:24px;line-height:1.2}
+.x{min-width:44px;min-height:44px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);font-size:20px}
+.chart{margin:12px 0;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.chart .cl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.chart .cl b{font-family:var(--num);color:var(--ink);font-size:18px}
+.chart svg{display:block;width:100%;height:90px}
+.sym{margin:0 0 12px}
+.box{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:700}
+.clues{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.clues li{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#cfe0f5;background:var(--bg);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.mi{color:#cfe6ff;margin:8px 0 0}
+.opts{display:grid;gap:8px}
+.op{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;background:var(--p3);border:1px solid var(--ln);font-weight:700}
+.op small{font-weight:500;color:var(--mut);white-space:nowrap;font-size:13px}
+.op.hint{border-color:var(--acc)}
+.op .tag{font-size:12px;color:var(--acc);font-weight:700;display:block}
+.op.tried{opacity:.5}
+.out{border-radius:12px;padding:12px 14px;margin:10px 0}
+.out b{display:block;font-size:17px;margin-bottom:2px}
+.out.fix{background:color-mix(in srgb,var(--ok) 14%,var(--p1));border:1px solid color-mix(in srgb,var(--ok) 50%,transparent)}
+.out.stop{background:color-mix(in srgb,var(--mit) 14%,var(--p1));border:1px solid color-mix(in srgb,var(--mit) 50%,transparent)}
+.out.bad{background:color-mix(in srgb,var(--crit) 12%,var(--p1));border:1px solid color-mix(in srgb,var(--crit) 50%,transparent)}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.terms button{min-height:36px;padding:4px 12px;border-radius:99px;background:var(--p2);border:1px solid var(--ln);font-size:14px}
+.terms button.on{border-color:var(--acc);color:var(--acc)}
+.tdef{font-size:14px;color:#cfe6ff;background:var(--p2);border-radius:10px;padding:8px 12px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.note{font-size:14px;color:var(--mut)}
+
+/* screens */
+.scr{min-height:100vh;padding-block:calc(28px + env(safe-area-inset-top,0px)) 40px;display:grid;align-content:start;gap:18px}
+.scr h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900}
+.lead{color:var(--mut);margin:0;max-width:40em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.kpis span{font-size:13px;color:var(--mut);display:block}
+.kpis b{font-family:var(--num);font-size:30px;font-weight:800;line-height:1.2}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ilist{display:grid;gap:8px}
+.ilist div{display:flex;justify-content:space-between;gap:10px;background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:10px 14px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cd{display:grid;align-content:start;gap:8px;text-align:left;padding:16px;border-radius:18px;background:var(--p1);border:2px solid var(--ln);min-height:210px}
+.cd:hover,.cd:focus-visible{border-color:var(--acc)}
+.cd svg{width:52px;height:52px}
+.cd .ck{font-size:12px;font-weight:700;color:var(--mut)}
+.cd b{font-size:18px;line-height:1.3}
+.cd p{margin:0;font-size:14px;color:#cfdbee}
+.cd .tm{font-size:13px;color:var(--acc)}
+.k-mon{border-top:6px solid var(--acc)}.k-red{border-top:6px solid var(--ok)}.k-auto{border-top:6px solid var(--warn)}.k-ppl{border-top:6px solid #ff8a5b}.k-rest{border-top:6px solid var(--mit)}
+.deck{display:flex;flex-wrap:wrap;gap:6px}
+.deck span{font-size:13px;background:var(--p2);border:1px solid var(--ln);border-radius:99px;padding:3px 10px}
+.ev{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:20px;display:grid;gap:14px;max-width:760px}
+.ev .who{font-size:14px;color:var(--mut)}
+.ev q{font-size:20px;font-weight:700;quotes:"「" "」"}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.ch{grid-template-columns:minmax(0,1fr)}}
+.ch button{text-align:left;padding:14px;border-radius:14px;background:var(--p2);border:1px solid var(--ln);display:grid;gap:4px;min-height:80px}
+.ch button b{font-size:17px}
+.ch button span{font-size:14px;color:var(--mut)}
+
+/* modal */
+.mod{width:min(880px,100%);max-height:90vh;overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:20px;padding:16px}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;overflow-x:auto}
+.tabs button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);font-weight:700;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:#04121c;border-color:var(--acc)}
+.cx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.cx{grid-template-columns:minmax(0,1fr)}}
+.cx div{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;font-size:14px}
+.cx div b{display:block;font-size:16px;margin-bottom:4px}
+.cx div.lk{color:var(--dim)}
+.cx dl{margin:6px 0 0;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 8px}
+.cx dt{color:var(--mut)}.cx dd{margin:0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:40;background:#2a1220;border:1px solid var(--crit);color:#ffd0d8;padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v2 realtime */
+.clkw{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.ff{font-size:11px;font-weight:700;color:var(--acc);min-height:13px;margin-top:2px}
+.rate{font-weight:700;color:#ff8fa3;margin-left:4px}
+.spd{display:flex;gap:2px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.spd button{min-width:44px;min-height:40px;border-radius:9px;font-weight:800;font-family:var(--num);color:var(--mut);display:grid;place-items:center}
+.spd button svg{width:14px;height:14px}
+.spd button.on{background:var(--acc);color:#04121c}
+.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"al ch" "ov ov" "map map";padding-block:14px 230px}
+.p-al{grid-area:al}.p-ch{grid-area:ch}.p-ov{grid-area:ov}.p-map{grid-area:map}
+@media(min-width:1100px){.board{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"ov ov ch" "al map ch"}}
+@media(max-width:880px){.board{grid-template-columns:minmax(0,1fr);grid-template-areas:"al" "ch" "ov" "map"}}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+@media(max-width:560px){.ov{grid-template-columns:minmax(0,1fr)}}
+.ovc{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.ovc .cl{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut)}
+.ovc .cl b{color:var(--ink);font-size:15px}
+.ovc.hot{border-color:color-mix(in srgb,var(--crit) 60%,transparent)}
+.ovc.hot .cl b{color:#ff8fa3}
+.ovc svg{display:block;width:100%;height:44px;margin-top:4px}
+.al.urg{animation:urg 1s ease-in-out infinite}
+@keyframes urg{50%{background:#2a1220}}
+.al .ft>span:first-child{line-height:1.5}
+.job{display:grid;gap:4px;font-size:13px;color:#cfe6ff}
+.pb{display:block;height:6px;border-radius:99px;background:var(--p3);overflow:hidden}
+.pb b{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .45s linear}
+.pb.big{height:10px}
+.chat{padding:10px 12px;display:grid;gap:10px;align-content:start;max-height:340px;min-height:160px;overflow:auto;overscroll-behavior:contain}
+@media(min-width:1100px){.chat{max-height:none;height:calc(100vh - 330px);min-height:300px}}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.av{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#0a0f18;font-size:15px}
+.mh{display:flex;gap:8px;align-items:baseline;font-size:13px}
+.mh span{color:var(--dim);font-size:12px}
+.msg p{margin:1px 0 0;font-size:14px;color:#dfe7f3}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px;margin-top:6px;border-radius:10px}
+.late{display:inline-block;margin-top:4px;font-size:12px;color:#ff8fa3}
+.dock .wrap{display:grid;gap:8px;padding-block:10px}
+.staff{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.stf{flex:1 1 150px;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);min-height:52px}
+.stf svg{width:28px;height:28px;flex:none}
+.stf .off{opacity:.35}
+.stf.busy{border-color:color-mix(in srgb,var(--acc) 45%,var(--ln))}
+.sx{display:grid;gap:3px;flex:1}
+.sx b{font-size:14px}
+.sx small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stf:not(.busy) .pb{visibility:hidden}
+.phc{display:grid;place-items:center;padding:4px 12px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);font-size:12px;color:var(--mut)}
+.phc b{font-size:20px;color:var(--ink)}
+.ping{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#2a2110;border:1px solid var(--warn);animation:pop .25s ease-out}
+.ping .pt{flex:1;font-size:14px}
+.ping .pt b{margin-right:4px}
+.pc{font-weight:800;color:#ffd27a;white-space:nowrap}
+.pc.hot{color:#ff8fa3}
+.coach:empty{display:none}
+.mini{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mut);padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--ln)}
+.mini>span:first-child{font-weight:800;font-size:18px;color:var(--ink)}
+.mini b{color:var(--ink)}
+.mini .slow{color:var(--acc)}
+.cd2{font-size:13px;font-weight:700;color:#ffd27a}
+.job2 .jl{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px}
+.op:disabled,.btn:disabled{opacity:.4;cursor:default}
+.pz{align-items:center;z-index:30}
+.pzb{background:var(--p1);border:1px solid var(--ln);border-radius:20px;padding:24px;width:min(440px,92vw);display:grid;gap:10px;text-align:center;justify-items:center}
+.pzb h2{margin:0;font-size:32px}
+.pzb p{margin:0}
+.toast.g{background:#0f2a20;border-color:var(--ok);color:#c9f5df}
+.toast.y{background:#2a2110;border-color:var(--warn);color:#ffe3a8}
+.toast{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px))}
+
+/* v3 map & combos */
+.ntn{font-size:12px;font-weight:700}
+.r0{--rc:var(--mit)}.r1{--rc:var(--ok)}.r2{--rc:var(--warn)}.r3{--rc:var(--crit)}
+.ntn,.st{color:var(--rc)}
+.mapscr{padding-bottom:220px}
+.mh2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.mh2>div{display:grid;gap:6px}
+.mapw{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:8px;max-width:760px;width:100%;justify-self:center}
+.mapw svg{display:block;width:100%;height:auto}
+.me{stroke:#2b3a57;stroke-width:3;fill:none}
+.me.on{stroke:var(--acc);stroke-width:5}
+.me.nx{stroke:var(--acc);stroke-dasharray:7 7;animation:flow 1s linear infinite}
+.mrow{fill:var(--dim);font-size:15px;font-weight:700}
+.mn circle{fill:var(--p2);stroke:var(--rc);stroke-width:3}
+.mn .gl{fill:var(--ink);font-size:22px;font-weight:900;text-anchor:middle}
+.mn .lb{fill:var(--mut);font-size:14px;text-anchor:middle;font-weight:700}
+.mn.past{opacity:.35}
+.mn.vis circle{fill:color-mix(in srgb,var(--acc) 35%,var(--p2));stroke:var(--acc)}
+.mn.can{cursor:pointer}
+.mn.can .ring{fill:none;stroke:var(--rc);stroke-width:2;opacity:.6;animation:pulse 1.2s ease-in-out infinite}
+.mn.can .lb{fill:var(--ink)}
+.mn.sel circle:not(.ring){fill:color-mix(in srgb,var(--rc) 35%,var(--p2));stroke-width:5}
+.mapdock .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mi2{flex:1 1 300px;display:grid;gap:2px}
+.mi2 b{font-size:18px}
+.mi2 p{margin:0;font-size:14px}
+.st{font-weight:800;font-size:14px}
+.cd.rare{border-color:color-mix(in srgb,#c58bff 55%,var(--ln))}
+.rr{background:#c58bff;color:#1a0b28;border-radius:99px;padding:1px 7px;font-size:11px}
+.cb{display:block;font-size:12.5px;color:var(--mut);background:var(--p2);border-radius:8px;padding:4px 8px}
+.cb.ready{color:#ffe3a8;background:#2a2110;border:1px solid var(--warn);font-weight:700}
+.cb.done{color:#c9f5df;background:#0f2a20}
+.cbx{display:grid;gap:2px;background:#1d1430;border:1px solid #c58bff;border-radius:14px;padding:12px 14px;animation:pop .3s ease-out}
+.cbx b{font-size:18px;color:#e3c9ff}
+.cbx span{font-size:14px;color:#dccff0}
+.cx div.on{border-color:var(--ok)}
+.p-mg{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.mg{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}
+.mg h4{margin:0 0 8px;font-size:14px}
+.lgs{display:grid;gap:6px}
+.lg{display:block;width:100%;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;padding:10px 12px;min-height:44px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);color:var(--ink);word-break:break-all}
+button.lg:active{border-color:var(--acc)}
+.lg.ans{border-color:var(--acc)}
+.sts{display:grid;gap:6px}
+.stp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;min-height:46px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);color:var(--ink);font-size:14px}
+.stp i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--num)}
+.stp.on{border-color:var(--acc)}.stp.on i{background:var(--acc);color:#04121c;border-color:var(--acc)}
+.mgr{padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:8px}
+.mgr.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.mgr.ng{background:color-mix(in srgb,var(--crit) 16%,transparent)}
+.stl{margin:0;padding-left:22px;font-size:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap scr"><h1>障害ローグライク</h1><p class="lead">読み込み中…</p></div></div>
+<div id="layer"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+/* ---------- data ---------- */
+const G={
+'p95レイテンシ':'遅い方から5%目の応答時間。平均より「体感の遅さ」に近い指標です。',
+'スケールアウト':'サーバーの台数を増やして負荷を分け合うこと。1台を強くするのはスケールアップ。',
+'スケールアップ':'1台のサーバーのCPUやメモリを増やして強くすること。',
+'レート制限':'一定時間に受け付ける回数に上限を設け、入口で流量を絞ること。',
+'ロードバランサー':'入ってきたアクセスを複数のサーバーに振り分ける装置。LBと略します。',
+'ヘルスチェック':'ロードバランサーが各サーバーに定期的に応答を確かめ、返事のないサーバーには振り分けない仕組み。',
+'ログローテーション':'ログを日付などで区切り、古いものを圧縮・削除して溢れないようにする設定。',
+'暫定対処':'とりあえず被害を止める手当て。原因は残るので、また起きます。',
+'恒久対処':'原因を取り除く対処。再発しません。',
+'デプロイ':'新しいプログラムを本番環境に反映すること。リリースとほぼ同じ意味で使われます。',
+'ロールバック':'新しい版で問題が出たとき、前の版に戻すこと。夜間の第一手です。',
+'メモリリーク':'使い終わったメモリを返さないバグ。少しずつ使用量が増え、最後は落ちます。',
+'OOM':'Out Of Memory。メモリが足りなくなり、OSがプロセスを強制終了すること。',
+'インデックス':'データベースの「目次」。検索に使う列に作ると、探す時間が劇的に短くなります。',
+'スロークエリ':'時間のかかるデータベースへの問い合わせ。記録（スロークエリログ）を見て原因を探します。',
+'機能フラグ':'コードを戻さずに、設定で機能をオン・オフできる仕組み。',
+'コネクションプール':'アプリとDBの接続を使い回す仕組み。接続が返されないと空になり、全員が待たされます。',
+'タイムアウト':'返事を待つ上限時間。長すぎると画面が固まり、短すぎると成功するはずのものまで失敗します。',
+'SSL証明書':'通信を暗号化し、サイトが本物だと示す電子証明書。有効期限があります。',
+'外形監視':'利用者と同じように外から定期的にサイトへアクセスし、正常かを確かめる監視。',
+'DNS':'ドメイン名をIPアドレスに変換する、インターネットの住所録。',
+'TTL':'DNSなどの情報を覚えておいてよい時間。長いと、直しても全員に届くまで時間がかかります。',
+'ボット':'人ではなくプログラムによる自動アクセス。パスワードの総当たりなどに使われます。',
+'WAF':'Web Application Firewall。Webへの攻撃や不審なアクセスを入口で止める仕組み。',
+'サーキットブレーカー':'相手のサービスが不調な間、呼び出しを一時的に止めて巻き込まれを防ぐ仕組み。家のブレーカーと同じ発想です。',
+'ステータスページ':'サービス提供会社が障害や復旧状況を公開するページ。',
+'キャッシュ':'よく聞かれる答えを手前に覚えておく仕組み。DBの負担を減らします。',
+'ヒット率':'キャッシュに答えがあった割合。下がると本体（DB）への問い合わせが増えます。',
+'バッチ':'まとまった処理を決まった時間に一括で行うこと。夜間の集計など。',
+'cron':'決まった時刻に処理を自動で起動する仕組み。',
+'閾値':'アラートを鳴らす境目の値。低すぎると鳴りすぎ、高すぎると見逃します。',
+'誤検知':'問題がないのにアラートが鳴ること。',
+'アラート疲れ':'意味の薄い通知が多すぎて、大事なアラートを見落とすようになる状態。',
+'パケットロス':'通信の途中でデータの一部が失われること。再送が増えて遅くなります。',
+'冗長化':'同じ役割のものを複数用意し、1つ壊れても止まらないようにすること。',
+'フェイルオーバー':'本番機が壊れたとき、予備機に自動で切り替えること。',
+'オートスケーリング':'負荷に合わせてサーバーの台数を自動で増減する仕組み。',
+'カナリアリリース':'新しい版をまず一部の利用者だけに出し、問題がなければ広げる出し方。',
+'APM':'アプリの処理時間やエラーを、処理の中身まで追って見る監視。',
+'Runbook':'障害ごとの対応手順をまとめた手順書。',
+'エスカレーション':'手に負えないとき、上位の担当や専門チームに助けを求めること。',
+'ポストモーテム':'障害の後、人を責めずに原因と再発防止を振り返ること。',
+'エラーバジェット':'目標（SLO）の範囲で「失敗してよい量」。使い切ったら利用者の信頼を失った状態です。',
+'ChatOps':'チャットのやり取りの中で、ボットが状況共有やコマンド実行を手伝う運用のやり方。人が報告に追われず、対応に集中できます。',
+'MTTR':'平均復旧時間（Mean Time To Recovery）。障害が起きてから直るまでの平均。短いほど運用が強い証拠です。',
+'ログ集約':'たくさんのサーバーのログを1か所に集めて、まとめて検索できるようにする仕組み。調査が一気に速くなります。',
+'オブザーバビリティ':'ログ・メトリクス・トレースを組み合わせて、システムの中で何が起きているかを外から説明できる状態。調査が一気に速くなります。',
+'自動復旧':'よくある障害に対して、決まった手当て（再起動、切り替えなど）を仕組みが自動で行うこと。セルフヒーリングとも言います。',
+'SLO':'サービスの目標水準。例:「リクエストの99.9%が1秒以内に正常に返る」。'
+};
+
+const T={
+spike:{n:'アクセス急増',cat:'traffic',node:'web',d:3,ttl:3,tier:1,next:'webdown',
+ al:'HighLatency · p95 > 1.0s',sym:'「表示が遅い」と問い合わせ。Webサーバーが全台CPU 90%超。',
+ m:{l:'リクエスト数',u:' rps',b:1200,p:5800,thr:3000,sh:'spike'},
+ cl:['リクエスト数 1,200 → 5,800 rps（いつもの約5倍）','SNSで深夜限定クーポンが話題に','エラーはまだ少なく、遅いだけ'],
+ why:'壊れたのではなく、お客さんが増えすぎた状態。台数を増やして受け止めるのが本筋です。',
+ o:[{t:'Webサーバーを増やす（スケールアウト）',k:'fix',c:1,w:'4台→8台に。負荷が分散され、p95は0.3秒まで戻りました。'},
+ {t:'入口でレート制限をかける',k:'stop',c:1,w:'あふれたぶんを待たせて、落ちるのは防げました。ただ待たされるお客さんは出続けます。'},
+ {t:'Webを全台いっせいに再起動',k:'bad',c:1,w:'再起動中は台数が減るので、かえって遅くなりました。混雑に再起動は効きません。'},
+ {t:'DBにインデックスを追加',k:'bad',c:1,w:'DBは暇でした。重いのはWebです。'}],
+ tm:['p95レイテンシ','スケールアウト','レート制限']},
+webdown:{n:'Webサーバー全滅',cat:'traffic',node:'web',d:7,ttl:0,chain:1,
+ al:'ServiceDown · 5xx 62%',sym:'アクセス急増を放置した結果、Webサーバーが次々に応答しなくなった。',
+ m:{l:'5xxエラー率',u:'%',b:1,p:62,thr:5,sh:'spike'},
+ cl:['web-01〜04 がヘルスチェックに失敗。ロードバランサーの振り分け先がない','今も5倍のアクセスが来ている','1台ずつ戻しても、戻った瞬間にアクセスが集中する'],
+ why:'受け皿（台数）を先に増やしてから順に戻す。順番が大事です。',
+ o:[{t:'台数を増やしてから順番に再起動',k:'fix',c:2,w:'新しい8台が先に受け止め、古い4台も順に復帰。エラー率は0.2%に。'},
+ {t:'全台いっせいに再起動',k:'bad',c:1,w:'立ち上がった瞬間に全アクセスが殺到して、また全滅しました。'},
+ {t:'入口でレート制限',k:'stop',c:1,w:'流量を絞ったので一部は動き出しました。台数不足は残っています。'}],
+ tm:['ヘルスチェック','ロードバランサー']},
+disk:{n:'ディスク逼迫',cat:'server',node:'app',d:1,ttl:3,tier:1,next:'diskfull',
+ al:'DiskUsage > 90% · app-01',sym:'まだ動いているが、ディスクの空きがみるみる減っている。',
+ m:{l:'ディスク使用率',u:'%',b:61,p:93,thr:90,sh:'rise'},
+ cl:['/var/log/app/ が 38GB','access.log が1ファイルのまま巨大化（日付で区切られていない）','ログローテーションの設定が見当たらない'],
+ why:'ログが溜まり続けているだけ。消して、今後は自動で区切って古いものを消す設定にします。',
+ o:[{t:'古いログを圧縮・削除し、ローテーションを設定',k:'fix',c:1,w:'使用率は61%に。以後は毎日区切られ、7日より古いログは自動で消えます。'},
+ {t:'ログを手で消すだけ',k:'stop',c:1,w:'今夜は空きました。でも設定はそのままなので、また溜まります。'},
+ {t:'ディスクを増設する',k:'stop',c:1,w:'お金で時間を買いました。原因は残っているので、いつかまた溢れます。'},
+ {t:'Webサーバーを再起動',k:'bad',c:1,w:'Webは無関係でした。ディスクは1バイトも減っていません。'}],
+ tm:['ログローテーション','暫定対処','恒久対処']},
+diskfull:{n:'ディスク満杯でアプリ停止',cat:'server',node:'app',d:6,ttl:0,chain:1,
+ al:'AppCrash · No space left on device',sym:'ディスクが100%に。ログが書けずアプリが落ちた。',
+ m:{l:'ディスク使用率',u:'%',b:80,p:100,thr:90,sh:'rise'},
+ cl:['ログ「No space left on device」で停止','/var/log/app/ が 52GB','空きがないので、再起動しても数秒で落ちる'],
+ why:'空きを作る、アプリを起こす、溢れない設定を入れる。3つで1セットです。',
+ o:[{t:'ログ削除 → 再起動 → ローテーション設定',k:'fix',c:2,w:'空きを作ってから起動したので安定。設定も入り、再発しません。'},
+ {t:'アプリだけ再起動',k:'bad',c:1,w:'空きがないので、起動して3秒でまた落ちました。'},
+ {t:'ログを消して再起動だけ',k:'stop',c:1,w:'動き出しました。ただ設定がないので、数時間でまた溢れます。'}],
+ tm:['ログローテーション']},
+deploy:{n:'リリース直後のエラー増加',cat:'app',node:'app',d:4,ttl:3,tier:1,
+ al:'ErrorRate · 5xx > 5%',sym:'21:50のリリースから、注文ボタンでエラーが出始めた。',
+ m:{l:'エラー率',u:'%',b:.3,p:9,thr:5,sh:'step'},
+ cl:['デプロイ v2.14.0 を 21:50 に実施','エラーの増え始めがデプロイと同じ時刻','ログ: NullPointerException at OrderService.submit'],
+ why:'変えた直後に壊れたら、まず変更を戻す。原因調査は戻してからで十分です。',
+ o:[{t:'前の版 v2.13.2 にロールバック',k:'fix',c:1,w:'2分で切り替え完了。エラー率は0.3%に。原因は明日、開発チームが調べます。'},
+ {t:'アプリを再起動',k:'bad',c:1,w:'壊れたコードがもう一度動いただけでした。'},
+ {t:'その場でバグを直して再リリース',k:'bad',c:2,w:'深夜の急ぎの修正で、別のバグが増えました。夜はまず戻すのが鉄則です。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'壊れたコードが動くサーバーが増えただけでした。'}],
+ tm:['デプロイ','ロールバック']},
+leak:{n:'メモリリーク',cat:'server',node:'app',d:2,ttl:4,tier:2,next:'oom',
+ al:'MemoryUsage > 85% · 上昇中',sym:'アプリのメモリ使用率が、数時間ずっと右肩上がり。',
+ m:{l:'メモリ使用率',u:'%',b:40,p:88,thr:85,sh:'saw'},
+ cl:['再起動のたびに下がり、また同じ傾きで上がる（ノコギリの歯の形）','3日前のリリース v2.12 から傾きが急に','プロセス app-server が 7.8GB 使用'],
+ why:'使ったメモリを返さないバグ。再起動は時間稼ぎで、直すには原因の版を戻します。',
+ o:[{t:'3日前の変更をロールバック',k:'fix',c:1,w:'傾きが平らになりました。リークの元が消えたので、もう増えません。'},
+ {t:'再起動して時間を稼ぐ',k:'stop',c:1,w:'いったん下がりました。数時間後、同じ傾きで戻ってきます。'},
+ {t:'メモリを増設する',k:'stop',c:1,w:'限界が遠のいただけ。増え続けるのは変わりません。'},
+ {t:'ディスクを掃除する',k:'bad',c:1,w:'ディスクとメモリは別物です。メモリは減りませんでした。'}],
+ tm:['メモリリーク','OOM']},
+oom:{n:'メモリ不足で強制終了',cat:'server',node:'app',d:6,ttl:0,chain:1,
+ al:'OOMKilled · app-server',sym:'メモリを使い切り、OSがアプリを強制終了。注文できない。',
+ m:{l:'メモリ使用率',u:'%',b:60,p:100,thr:85,sh:'rise'},
+ cl:['カーネルログ: Out of memory: Killed process app-server','メモリリークを放置した結果','再起動すれば動くが、同じペースでまた増える'],
+ why:'再起動で動かし、原因の版も戻す。両方やって終わりです。',
+ o:[{t:'ロールバックしてから再起動',k:'fix',c:2,w:'リークのない版で起動。メモリは40%で安定しました。'},
+ {t:'再起動だけ',k:'stop',c:1,w:'動きました。でもまたメモリが増え始めています。'},
+ {t:'サーバーを増やす',k:'bad',c:1,w:'増やしたサーバーも同じペースでメモリを食べていきます。'}],
+ tm:['OOM','メモリリーク']},
+slowq:{n:'DBが重い',cat:'db',node:'db',d:3,ttl:3,tier:2,next:'connmax',
+ al:'DB CPU 98% · 応答遅延',sym:'全ページが遅い。Webは暇そうなのに、DBだけ真っ赤。',
+ m:{l:'DB CPU',u:'%',b:30,p:98,thr:80,sh:'step'},
+ cl:['スロークエリログ: SELECT * FROM orders WHERE user_id = ? … 4.2秒','実行計画: 全件スキャン（800万行を1件ずつ確認）','昨日、注文履歴の新しい画面を公開'],
+ why:'目印（インデックス）のない列で探している。目次を作れば一瞬で終わります。',
+ o:[{t:'orders.user_id にインデックスを追加',k:'fix',c:1,w:'4.2秒 → 0.003秒。DBのCPUは25%に下がりました。'},
+ {t:'新画面を機能フラグで一時オフ',k:'stop',c:1,w:'重い検索が止まり、DBは落ち着きました。画面を戻せばまた重くなります。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'DBへの接続が増えて、余計に重くなりました。'},
+ {t:'DBを再起動',k:'bad',c:1,w:'処理中の注文がすべて失敗。再起動後も同じ検索でまた重くなりました。'}],
+ tm:['インデックス','スロークエリ','機能フラグ']},
+connmax:{n:'DB接続数が上限',cat:'db',node:'db',d:6,ttl:0,chain:1,
+ al:'DB connections 500/500',sym:'DBへの接続が満員。新しい処理が全部待たされ、タイムアウトが続出。',
+ m:{l:'DB接続数',u:'',b:120,p:500,thr:450,sh:'rise'},
+ cl:['遅い処理が接続をつかんだまま離さない','コネクションプールが空になり、アプリは接続待ち','詰まりの元の遅い処理は、まだ動いている'],
+ why:'詰まりの元を直してから、詰まった接続を切る。逆だとすぐまた満員です。',
+ o:[{t:'遅い原因を直し、詰まった接続を切る',k:'fix',c:2,w:'接続数は80まで下がり、処理が流れ始めました。'},
+ {t:'DBの最大接続数を倍にする',k:'stop',c:1,w:'一時的に入れました。でもDBのメモリが苦しくなっています。'},
+ {t:'アプリを全台再起動',k:'stop',c:1,w:'接続はいったん空きました。原因が残っているので、また埋まっていきます。'}],
+ tm:['コネクションプール','タイムアウト']},
+cert:{n:'SSL証明書の期限切れ',cat:'edge',node:'lb',d:5,ttl:0,tier:1,
+ al:'Synthetic · HTTPS 証明書エラー',sym:'ブラウザに「この接続ではプライバシーが保護されません」と出る。',
+ m:{l:'外形監視の成功率',u:'%',b:100,p:0,thr:95,sh:'drop'},
+ cl:['証明書の有効期限: 今日 0:00 まで','更新案内のメールが、異動した人の宛先に届いていた','サーバー自体は正常に動いている'],
+ why:'期限切れ。新しい証明書に入れ替え、ロードバランサーに読み込ませます。',
+ o:[{t:'証明書を更新し、ロードバランサーに再読込',k:'fix',c:2,w:'新しい証明書に入れ替え。外形監視が全拠点で緑に戻りました。'},
+ {t:'サーバーを再起動',k:'bad',c:1,w:'期限切れの証明書がそのまま読み込まれただけでした。'},
+ {t:'「警告を無視して進んで」と告知',k:'bad',c:1,w:'お客さんに危ない習慣を教えることになります。問い合わせも増えました。'}],
+ tm:['SSL証明書','外形監視']},
+dns:{n:'DNS設定ミス',cat:'edge',node:'dns',d:4,ttl:3,tier:3,
+ al:'Synthetic · 名前解決エラー（一部拠点）',sym:'一部の人だけ繋がらない。社内からは普通に見える。',
+ m:{l:'外形監視の成功率',u:'%',b:100,p:55,thr:95,sh:'drop'},
+ cl:['23:10 に DNS レコードを変更した作業記録','新しいIPアドレスが1桁違う（…0.113.42 のはずが …0.113.24）','TTL 3600秒: 古い情報を覚えている人はまだ繋がる'],
+ why:'住所録（DNS）の書き間違い。正しく戻せば、覚えていた情報が切れた人から順に直ります。',
+ o:[{t:'DNSレコードを正しいIPに戻す',k:'fix',c:1,w:'正しい住所に戻しました。TTLが切れた人から順に繋がるようになります。'},
+ {t:'サーバーを再起動',k:'bad',c:1,w:'サーバーは元気です。お客さんが間違った住所に向かっています。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'住所が間違っているので、何台増やしても届きません。'}],
+ tm:['DNS','TTL']},
+bot:{n:'不審な大量アクセス',cat:'traffic',node:'lb',d:3,ttl:3,tier:2,
+ al:'RequestRate 急増 · 特定IP帯',sym:'ログイン画面へのアクセスだけが異常に多い。',
+ m:{l:'ログイン失敗数',u:'/秒',b:2,p:300,thr:50,sh:'spike'},
+ cl:['上位10個のIPで全体の70%','毎秒300回のログイン失敗（パスワード総当たりの疑い）','どれも同じ User-Agent'],
+ why:'人ではなくボット。入口（WAF）で止めるのが正解です。',
+ o:[{t:'WAFで該当IPとパターンをブロック',k:'fix',c:1,w:'攻撃は入口で止まり、ログイン失敗は毎秒2回に戻りました。'},
+ {t:'Webサーバーを増やして受け止める',k:'stop',c:1,w:'落ちずには済みます。でも攻撃は続き、費用もかさみます。'},
+ {t:'ログイン機能を止める',k:'bad',c:1,w:'本物のお客さんもログインできなくなりました。'}],
+ tm:['ボット','WAF']},
+extapi:{n:'決済だけ失敗',cat:'app',node:'pay',d:3,ttl:4,tier:3,
+ al:'DependencyErrors · payment-api 40%',sym:'注文の最後、決済のところだけエラーになる。',
+ m:{l:'決済APIのエラー率',u:'%',b:.5,p:40,thr:5,sh:'step'},
+ cl:['自社のサーバーはすべて正常','決済会社のステータスページ:「一部で障害発生中」','決済の返事を30秒待ってから失敗するので、画面が固まる'],
+ why:'自社のせいではない障害。巻き込まれないよう切り離し、お客さんに知らせます。',
+ o:[{t:'サーキットブレーカーで切り離し、お知らせを出す',k:'fix',c:1,w:'決済はすぐ「ただいま利用できません」と返すように。画面は固まらず、相手の復旧後に自動で戻ります。'},
+ {t:'相手の復旧をただ待つ',k:'stop',c:1,w:'待つしかないのは事実ですが、その間も30秒固まる画面が出続けます。'},
+ {t:'自社のアプリを再起動',k:'bad',c:1,w:'自社は正常でした。再起動中に注文が失敗しただけでした。'}],
+ tm:['サーキットブレーカー','タイムアウト','ステータスページ']},
+cache:{n:'キャッシュ全消え',cat:'db',node:'cache',d:4,ttl:3,tier:3,next:'connmax',
+ al:'Cache hit rate 95% → 3%',sym:'キャッシュサーバーが再起動。直後からDBが悲鳴を上げている。',
+ m:{l:'キャッシュヒット率',u:'%',b:95,p:3,thr:80,sh:'drop'},
+ cl:['cache-01 がメモリ上限で自動再起動（1:05）','ヒット率ほぼゼロ。全部の問い合わせがDBへ','DBのCPUが急上昇中'],
+ why:'キャッシュは「よく聞かれる答えのメモ」。消えたメモを温め直す間、入口を少し絞ります。',
+ o:[{t:'入口を少し絞り、人気ページからキャッシュを温める',k:'fix',c:1,w:'ヒット率は30分で90%に。DBも落ち着きました。'},
+ {t:'DBを再起動',k:'bad',c:1,w:'再起動後も全員がDBに来るので、すぐまた真っ赤です。'},
+ {t:'キャッシュを使わない設定にする',k:'bad',c:1,w:'すべてがDB行きになり、さらに悪化しました。'}],
+ tm:['キャッシュ','ヒット率']},
+batch:{n:'深夜バッチの暴走',cat:'db',node:'batch',d:2,ttl:4,tier:3,
+ al:'DB IO wait 高止まり · 2:00〜',sym:'毎晩の集計処理が終わらず、朝まで走りそう。',
+ m:{l:'DBのIO待ち',u:'%',b:5,p:70,thr:40,sh:'step'},
+ cl:['集計バッチが2つ同時に動いている（前日の分が残っていた）','cron に重複起動を防ぐ仕組みがない','2つが同じ表を取り合っている'],
+ why:'同じ処理が2つ同時に走って取り合い。古い方を止めます。',
+ o:[{t:'重複した方を止め、重複起動防止を入れる',k:'fix',c:1,w:'1本になり、集計は4時に終わりました。'},
+ {t:'両方止める',k:'stop',c:1,w:'DBは静かになりました。でも朝の売上レポートが出ません。'},
+ {t:'DBを強くする（スケールアップ）',k:'stop',c:1,w:'速くはなりました。取り合いは続いています。'}],
+ tm:['バッチ','cron','スケールアップ']},
+noise:{n:'鳴り止まないアラート',cat:'mon',node:'mon',d:0,ttl:0,tier:2,noise:1,
+ al:'CPU > 70% · 鳴っては消える',sym:'5分おきに鳴っては消えるアラート。サービスは正常。でも気が散って手が止まる。',
+ m:{l:'CPU（夜間バッチ時）',u:'%',b:40,p:74,thr:70,sh:'flap'},
+ cl:['毎回1分ほどで自然に戻る','閾値70%が、いつもの夜間バッチのピーク（74%）より低い','通知が多すぎて、他のアラートが埋もれている'],
+ why:'誤検知です。閾値と「何分続いたら鳴らすか」を見直します。放置すると毎時間、人手が1人分減ります。',
+ o:[{t:'閾値を85%に上げ、5分続いたら通知に',k:'fix',c:1,w:'静かになりました。本当に高い時だけ鳴ります。'},
+ {t:'サーバーを再起動',k:'bad',c:1,w:'サーバーは正常でした。アラートは次のバッチでまた鳴りました。'},
+ {t:'アラートを全部オフにする',k:'bad',c:1,w:'静かにはなりますが、本物の障害も見逃します。結局オンに戻しました。'}],
+ tm:['閾値','誤検知','アラート疲れ']},
+link:{n:'回線のパケットロス',cat:'edge',node:'net',d:3,ttl:4,tier:4,
+ al:'PathLoss 8% · DC → ISP-A',sym:'西日本のお客さんだけ遅い。東京からは速い。',
+ m:{l:'パケットロス',u:'%',b:0,p:8,thr:2,sh:'step'},
+ cl:['経路分析: ISP-A の区間でロス8%','ISP-B 経由の経路は正常','ISP-A の障害情報ページ: 大阪で工事中'],
+ why:'自社の外、回線業者の区間の問題。もう1本の回線に切り替えます。',
+ o:[{t:'通信を ISP-B 経由に切り替える',k:'fix',c:1,w:'経路が変わり、西日本の表示速度が戻りました。'},
+ {t:'ISP-A の復旧を待つ',k:'stop',c:1,w:'工事が終われば直ります。それまでは遅いままです。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'遅いのは途中の道でした。サーバーを増やしても変わりません。'}],
+ tm:['パケットロス','冗長化']}
+};
+const TKEYS=Object.keys(T);
+
+const C={
+apm:{n:'APM',k:'mon',d:'アプリと混雑の障害は、起きた瞬間に原因まで見える。',reveal:['app','traffic'],tm:'APM'},
+infra:{n:'インフラ監視',k:'mon',d:'サーバーの障害は原因まで見え、悪化までの時間が1時間のびる。',reveal:['server'],ttl:['server'],tm:'閾値'},
+dbmon:{n:'DB監視',k:'mon',d:'DBの障害は、起きた瞬間に原因まで見える（スロークエリを可視化）。',reveal:['db'],tm:'スロークエリ'},
+synth:{n:'外形監視',k:'mon',d:'証明書・DNS・回線の障害は、起きた瞬間に原因まで見える。',reveal:['edge'],tm:'外形監視'},
+logs:{n:'ログ集約',k:'mon',d:'「調べる」が15分から5分で終わる。',free:1,tm:'ログ集約'},
+webha:{r:1,n:'Web冗長化',k:'red',d:'混雑・攻撃の被害が半分になる。',mul:{traffic:.5},tm:'冗長化'},
+dbha:{r:1,n:'DBレプリカ',k:'red',d:'DBの障害の被害が半分になる（自動フェイルオーバー付き）。',mul:{db:.5},tm:'フェイルオーバー'},
+isp2:{n:'冗長回線',k:'red',d:'回線障害は45分で自動でもう1本に切り替わる。DNS障害の被害も半分。',auto:['link'],mul:{dns:.5},tm:'冗長化'},
+cacheha:{n:'キャッシュ冗長化',k:'red',d:'キャッシュ全消えが起きなくなる。',never:['cache'],tm:'キャッシュ'},
+autoscale:{r:1,n:'オートスケーリング',k:'auto',d:'アクセス急増は45分で自動で台数が増えて収まる。',auto:['spike'],tm:'オートスケーリング'},
+logrot:{n:'ログローテーション標準化',k:'auto',d:'ディスク逼迫が起きなくなる。',never:['disk'],tm:'ログローテーション'},
+certauto:{n:'証明書の自動更新',k:'auto',d:'証明書切れが起きなくなる。',never:['cert'],tm:'SSL証明書'},
+canary:{r:1,n:'カナリアリリース',k:'auto',d:'リリース不具合の被害が半分になり、45分で自動でロールバックされる。',auto:['deploy'],mul:{deploy:.5},tm:'カナリアリリース'},
+waf:{r:1,n:'WAF',k:'auto',d:'不審な大量アクセスは被害が半分になり、45分で自動ブロックされる。',auto:['bot'],mul:{bot:.5},tm:'WAF'},
+cb:{n:'サーキットブレーカー',k:'auto',d:'外部サービスの障害の被害が3分の1になる。',mul:{extapi:.34},tm:'サーキットブレーカー'},
+jobguard:{n:'ジョブの重複起動防止',k:'auto',d:'深夜バッチの暴走が起きなくなる。',never:['batch'],tm:'cron'},
+alertclean:{n:'アラートの棚卸し',k:'auto',d:'鳴り止まないアラート（誤検知）が起きなくなる。',never:['noise'],tm:'アラート疲れ'},
+runbook:{n:'Runbook',k:'ppl',d:'原因が見えている障害は、手順書どおりの対処に印がつき、その対処の時間が2割短くなる。',runbook:1,tm:'Runbook'},
+selfheal:{n:'自動復旧スクリプト',k:'auto',r:1,d:'起きた瞬間に原因が見えている障害（監視カードで見えるもの）は、30分で自動で暫定対処される。',tm:'自動復旧'},
+flags:{n:'機能フラグ',k:'auto',r:1,d:'リリース不具合への対処が、どれも5分で終わる。',tm:'機能フラグ'},
+oncall:{r:1,n:'当番の増員',k:'ppl',d:'当番が1人増え、同時に進められる作業が1つ増える。',staff:1},
+esc:{n:'エスカレーション窓口',k:'ppl',d:'開発チームへの電話（30分で直してくれる）が2回増える。',phones:2,tm:'エスカレーション'},
+statusbot:{n:'状況共有ボット',k:'ppl',d:'部長や事業責任者からの「状況どう？」に、ボットが自動で返信してくれる。',tm:'ChatOps'},
+pm:{n:'ポストモーテム文化',k:'ppl',d:'エラーバジェットの上限が15増え、15回復する。',maxb:15,tm:'ポストモーテム'}
+};
+const KN={mon:'監視',red:'冗長化',auto:'自動化',ppl:'人とプロセス',rest:'休む'};
+const COMBO={
+obs:{n:'オブザーバビリティ',need:['logs','apm'],d:'「調べる」が1分で終わる。'},
+heal:{n:'自己修復',need:['selfheal','infra'],d:'サーバーの障害（ディスク・メモリ）は、30分で自動で直る。'},
+rollback:{n:'自動ロールバック',need:['selfheal','apm'],d:'アプリの障害（リリース不具合・決済）は、30分で自動で直る。'},
+elastic:{n:'弾力のある構成',need:['autoscale','webha'],d:'アクセス急増は15分で自動で収まり、Web全滅に連鎖しなくなる。'},
+saferel:{n:'安全なリリース',need:['canary','flags'],d:'リリース不具合が起きなくなる。'},
+dbguard:{n:'DBの守り',need:['dbmon','dbha'],d:'DBの障害の被害がさらに半分になり、DB接続数の上限に連鎖しなくなる。'},
+edge:{n:'外まわりの守り',need:['synth','isp2'],d:'証明書・DNS・回線の障害は、20分で自動で片づく。'},
+oncall2:{n:'強いオンコール体制',need:['oncall','esc'],d:'開発チームへの電話が10分で解決する。'},
+chatops:{n:'ChatOps',need:['statusbot','runbook'],d:'手順書どおりの対処の時間が半分になる。'},
+slo:{n:'SLO運用',need:['pm','alertclean'],d:'毎朝、エラーバジェットが8回復する。'}
+};
+const NT={
+std:{n:'いつもの夜',g:'夜',risk:1,d:'特別なことは起きない、ふつうの夜。',rew:'カード3枚から1枚',rate:1},
+quiet:{n:'静かな夜',g:'静',risk:0,d:'アクセスが少なく、障害も起きにくい。ひと息つける。',rew:'ふつうのカード2枚から1枚',rate:.55,offer:2},
+maint:{n:'保守作業の夜',g:'保',risk:2,d:'深夜メンテナンス。障害は少なめだが、サーバーとDBの障害が起きやすく、被害も1.5倍。',rew:'レアを含む3枚から1枚',rate:.8,dmg:{server:1.5,db:1.5},w:{server:2.5,db:2.5},force:[['disk',40]]},
+release:{n:'リリースの夜',g:'新',risk:2,d:'大型リリースの日。リリース不具合が2回来る。',rew:'レアを含む3枚から1枚',rate:1,w:{app:2},force:[['deploy',15],['deploy',240]]},
+storm:{n:'台風の夜',g:'嵐',risk:2,d:'回線・DNS・外部サービスが不安定。外まわりの障害が起きやすい。',rew:'レアを含む3枚から1枚',rate:1.1,w:{edge:3,extapi:3},force:[['link',30]]},
+campaign:{n:'キャンペーンの夜',g:'祭',risk:3,d:'テレビで紹介された。障害がとても多く、アクセス急増と攻撃が来る。混雑の被害も1.3倍。',rew:'4枚から2枚（レア2枚以上）',rate:1.5,dmg:{traffic:1.3},force:[['spike',20],['bot',90]],picks:2,offer:4,rareMin:2},
+boss:{n:'年末セールの夜',g:'決',risk:3,d:'最後の夜。0時に年末セールが始まり、アクセス急増と攻撃が同時に来る。',rew:'クリア',rate:1.15,boss:1}
+};
+
+const EV=[
+{id:'friday',who:'営業部長からのチャット',q:'明日の朝イチに新機能を出したいんだ。今夜のうちにリリースしてくれない？',
+ a:{t:'受ける',s:'貸しができ、開発チームへの電話が1回増える。次の夜はリリース不具合が必ず起きる。',f:S=>{S.phones++;S.force.push('deploy')}},
+ b:{t:'断る',s:'「変更は日中に、人がそろっている時間に」。何も起きない。',f:()=>{}}},
+{id:'trial',who:'監視ツールの営業メール',q:'新しい監視ツール、1週間無料でお試しいただけます！',
+ a:{t:'試してみる',s:'まだ持っていない監視カードを1枚もらえる。次の夜は設定が甘く、誤検知アラートが必ず鳴る。',f:S=>{const m=Object.keys(C).filter(k=>C[k].k==='mon'&&!S.cards.includes(k));if(m.length)addCard(m[Math.random()*m.length|0]);S.force.push('noise')}},
+ b:{t:'見送る',s:'今の監視で十分。何も起きない。',f:()=>{}}},
+{id:'pm',who:'チームリーダー',q:'昨夜の障害、朝のうちに振り返り会（ポストモーテム）をやらない？',
+ a:{t:'開く',s:'エラーバジェットの上限が10増え、10回復する。',f:S=>{S.maxb+=10;S.budget=Math.min(S.maxb,S.budget+10)}},
+ b:{t:'帰って寝る',s:'エラーバジェットが15回復する。',f:S=>{S.budget=Math.min(S.maxb,S.budget+15)}}},
+{id:'os',who:'セキュリティ担当',q:'サポート切れ間近のOS、今夜アップデートしてもらえますか？',
+ a:{t:'今夜やる',s:'次の夜は作業で当番が1人減る。以後、不審な大量アクセスが起きなくなる。',f:S=>{S.penNext=1;S.never.push('bot')}},
+ b:{t:'見送る',s:'今は手が回らない。以後、不審な大量アクセスが起きやすくなる。',f:S=>{S.wmul.bot=2}}},
+{id:'rookie',who:'新人',q:'夜間当番、一緒に入らせてもらえませんか？ 早く覚えたいんです。',
+ a:{t:'一緒に入る',s:'当番が1人増える。最初は教える手間でエラーバジェットが8減る。',f:S=>{S.staff++;S.budget-=8}},
+ b:{t:'まだ早い',s:'日中に研修を受けてもらう。何も起きない。',f:()=>{}}},
+{id:'chaos',who:'SREの先輩',q:'夜中にわざとサーバーを落として、壊れても大丈夫か確かめてみない？',
+ a:{t:'やってみる',s:'カオスエンジニアリング。冗長化カードを1枚もらえる。次の夜はアクセス急増が必ず起きる。',f:S=>{const m=Object.keys(C).filter(k=>C[k].k==='red'&&!S.cards.includes(k));if(m.length)addCard(m[Math.random()*m.length|0]);S.force.push('spike')}},
+ b:{t:'今はやめておく',s:'何も起きない。',f:()=>{}}}
+];
+
+const NODES={user:'お客さん',dns:'DNS',net:'回線 ISP-A/B',lb:'ロードバランサー',web:'Web ×4',mon:'監視',app:'アプリ',cache:'キャッシュ',db:'DB',pay:'決済API（外部）',batch:'バッチ'};
+const POS={
+w:{vb:[930,500],w:138,h:56,fs:15,p:{user:[70,250],dns:[215,95],net:[215,405],lb:[365,250],web:[520,250],mon:[520,85],app:[675,250],cache:[845,105],db:[855,265],pay:[840,420],batch:[675,420]}},
+t:{vb:[520,720],w:156,h:58,fs:16,p:{user:[260,45],dns:[90,140],net:[430,140],lb:[260,235],web:[260,335],mon:[440,335],app:[260,440],cache:[90,555],db:[260,560],pay:[430,555],batch:[260,665]}}
+};
+const EDGES=[['user','dns'],['user','net'],['net','lb'],['lb','web'],['web','app'],['app','cache'],['app','db'],['app','pay'],['batch','db']];
+
+const ICON={
+mon:'<svg viewBox="0 0 52 52"><rect x="4" y="8" width="44" height="30" rx="5" fill="#123049" stroke="#33c6ff" stroke-width="2.5"/><path d="M10 30l8-8 7 5 9-12 8 6" fill="none" stroke="#33c6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="40" width="12" height="5" rx="2" fill="#33c6ff"/></svg>',
+red:'<svg viewBox="0 0 52 52"><rect x="6" y="6" width="28" height="18" rx="4" fill="#0f2a20" stroke="#2ed68a" stroke-width="2.5"/><rect x="18" y="28" width="28" height="18" rx="4" fill="#0f2a20" stroke="#2ed68a" stroke-width="2.5"/><circle cx="12" cy="15" r="2.5" fill="#2ed68a"/><circle cx="24" cy="37" r="2.5" fill="#2ed68a"/></svg>',
+auto:'<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="11" fill="#2a2110" stroke="#ffb21f" stroke-width="3"/><g stroke="#ffb21f" stroke-width="5" stroke-linecap="round"><path d="M26 5v6M26 41v6M5 26h6M41 26h6M11 11l4 4M37 37l4 4M41 11l-4 4M11 41l4-4"/></g><circle cx="26" cy="26" r="4" fill="#ffb21f"/></svg>',
+ppl:'<svg viewBox="0 0 52 52"><circle cx="19" cy="17" r="8" fill="#ff8a5b"/><path d="M5 44c1-10 7-15 14-15s13 5 14 15z" fill="#ff8a5b"/><circle cx="36" cy="20" r="6" fill="#ffb08f"/><path d="M28 44c1-8 4-12 9-12s9 4 10 12z" fill="#ffb08f"/></svg>',
+rest:'<svg viewBox="0 0 52 52"><path d="M34 8a18 18 0 1 0 10 30A15 15 0 0 1 34 8z" fill="#5b9dff"/><circle cx="40" cy="12" r="2" fill="#a9c9ff"/><circle cx="46" cy="22" r="1.5" fill="#a9c9ff"/></svg>'};
+const person=(on,k)=>`<svg viewBox="0 0 26 26" class="${on?'':'off'}" aria-hidden="true"><circle cx="13" cy="9" r="5" fill="${k?'#ffb08f':'#33c6ff'}"/><path d="M3 25c1-7 5-10 10-10s9 3 10 10z" fill="${k?'#ffb08f':'#33c6ff'}"/></svg>`;
+
+/* ---------- screens ---------- */
+const poster=`<svg viewBox="0 0 640 440" role="img" aria-label="夜のデータセンターで鳴り続けるアラート">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a33"/><stop offset="1" stop-color="#12233f"/></linearGradient><linearGradient id="rk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a2640"/><stop offset="1" stop-color="#121b2e"/></linearGradient><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2236"/><stop offset="1" stop-color="#081420"/></linearGradient></defs>
+<rect width="640" height="440" fill="url(#sky)"/>
+<circle cx="540" cy="70" r="34" fill="#e8eef7" opacity=".9"/><circle cx="555" cy="62" r="30" fill="#0f1f3a"/>
+<g fill="#cfe0f5" opacity=".7"><circle cx="80" cy="50" r="1.6"/><circle cx="170" cy="30" r="1.2"/><circle cx="300" cy="60" r="1.4"/><circle cx="420" cy="28" r="1.2"/><circle cx="610" cy="140" r="1.3"/></g>
+<path d="M0 300h640v140H0z" fill="#0a1222"/>
+<g>${[0,1,2,3].map(k=>{const x=40+k*92;return `<rect x="${x}" y="${120+(k%2)*14}" width="78" height="${190-(k%2)*14}" rx="6" fill="url(#rk)" stroke="#26375a"/>${[0,1,2,3,4,5,6].map(r=>`<rect x="${x+8}" y="${134+(k%2)*14+r*24}" width="62" height="16" rx="3" fill="#0d1526"/><circle cx="${x+18}" cy="${142+(k%2)*14+r*24}" r="3" fill="${(k*7+r)%5===0?'#ff4d6a':(k+r)%3===0?'#ffb21f':'#2ed68a'}"/><rect x="${x+28}" y="${140+(k%2)*14+r*24}" width="34" height="3" rx="1.5" fill="#26375a"/>`).join('')}`}).join('')}</g>
+<path d="M30 318h360v10H30z" fill="#0d1729"/>
+<g transform="translate(400 150)"><rect x="0" y="0" width="210" height="140" rx="12" fill="#1b2740" stroke="#33c6ff" stroke-width="2"/><rect x="10" y="10" width="190" height="120" rx="6" fill="url(#scr)"/>
+<path d="M20 100l25-6 20 8 22-40 18 22 20-8 22 26 20 2 18-50" fill="none" stroke="#ff4d6a" stroke-width="3" stroke-linejoin="round"/><path d="M20 70h170" stroke="#ffb21f" stroke-dasharray="6 6" stroke-width="1.5"/>
+<rect x="20" y="18" width="70" height="16" rx="8" fill="#ff4d6a"/><text x="55" y="30" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">CRITICAL</text>
+<path d="M90 140l-8 22h46l-8-22z" fill="#16213a"/><rect x="66" y="160" width="78" height="8" rx="3" fill="#1b2740"/></g>
+<g transform="translate(470 310)"><rect x="-14" y="-6" width="34" height="56" rx="7" fill="#1b2740" stroke="#33c6ff" stroke-width="2"/><rect x="-8" y="2" width="22" height="34" rx="3" fill="#33c6ff" opacity=".85"/><path d="M-26 6a26 26 0 0 0 0 30M30 6a26 26 0 0 1 0 30" stroke="#33c6ff" stroke-width="3" fill="none" opacity=".7"/></g>
+<g transform="translate(250 330)"><ellipse cx="60" cy="100" rx="90" ry="10" fill="#060b14"/><path d="M20 100c0-36 18-58 40-58s40 22 40 58z" fill="#24324f"/><circle cx="60" cy="26" r="22" fill="#f0c9a6"/><path d="M38 22c2-16 14-22 24-22s22 8 20 24c-6-8-18-12-28-8z" fill="#1a1d29"/><rect x="40" y="62" width="40" height="22" rx="3" fill="#33c6ff" opacity=".9"/></g>
+</svg>`;
+/* ---------- state ---------- */
+const NIGHTS=7,NIGHT_MIN=480,NAMES=['あなた','同僚','新人','応援'];
+let S=null;
+const UI={open:null,res:null,term:null,modal:null,tab:'inc',tw:null,mw:800,paused:false,spd:1,sound:true,dirty:{},last:0,acc:0,raf:null};
+let META={seen:{},cards:{},best:0,wins:0,runs:0};
+try{const m=JSON.parse(localStorage.getItem('irl-meta')||'null');if(m)META=Object.assign(META,m)}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem('irl-meta',JSON.stringify(META))}catch(e){}};
+const saveRun=()=>{try{if(S&&!['over','win'].includes(S.phase))localStorage.setItem('irl-run3',JSON.stringify(S));else localStorage.removeItem('irl-run3')}catch(e){}};
+const loadRun=()=>{try{return JSON.parse(localStorage.getItem('irl-run3')||'null')}catch(e){return null}};
+
+function newRun(mode){return {v:3,mode,night:1,nt:'std',map:genMap(),path:[],picks:1,rested:0,newCombo:[],t:0,budget:100,maxb:100,staff:2,phones:mode==='easy'?2:1,cards:[],inc:[],uid:1,mid:1,log:[],busy:[],chat:[],hist:[],q:[],force:[],never:[],wmul:{},pen:0,penNext:0,stats:{fixed:0,chains:0,back:0,dmg:{},mttr:[],pings:0,replied:0},nl:null,phase:'title',offer:null,ev:null,evUsed:[]}}
+
+const has=id=>S.cards.includes(id);
+const cw=f=>S.cards.map(id=>C[id]).filter(c=>c[f]);
+const revealed=t=>cw('reveal').some(c=>c.reveal.includes(T[t].cat));
+const mulOf=t=>{let m=1;for(const c of cw('mul'))for(const k in c.mul)if(k===t||k===T[t].cat)m*=c.mul[k];return m};
+const combo=id=>COMBO[id].need.every(k=>S.cards.includes(k));
+const combos=()=>Object.keys(COMBO).filter(combo);
+const NTc=()=>NT[S.nt]||NT.std;
+const isNever=t=>S.never.includes(t)||cw('never').some(c=>c.never.includes(t))||(t==='webdown'&&combo('elastic'))||(t==='connmax'&&combo('dbguard'))||(t==='deploy'&&combo('saferel'));
+const isAuto=t=>cw('auto').some(c=>c.auto.includes(t));
+const hints=()=>S.mode==='easy'||has('runbook');
+function autoAt(i){const t=i.t,cat=T[t].cat;
+ if(t==='spike'&&combo('elastic'))return {at:i.born+15,by:'elastic'};
+ if(cat==='edge'&&combo('edge'))return {at:i.born+20,by:'edge'};
+ if(isAuto(t))return {at:i.born+45,by:null};
+ if(i.rev0&&has('selfheal')){if(cat==='server'&&combo('heal'))return {at:i.born+30,by:'heal'};if(cat==='app'&&combo('rollback'))return {at:i.born+30,by:'rollback'};if(!i.sh&&i.st==='act'&&!i.work)return {at:i.born+30,by:'selfheal',mit:1}}
+ return null}
+function completes(k){return Object.keys(COMBO).some(c=>{const n=COMBO[c].need;return n.includes(k)&&n.filter(x=>x!==k).every(has)})}
+function genMap(){const rows=[];const pool=['std','std','quiet','maint','release','storm','campaign','campaign'];
+ for(let n=1;n<=NIGHTS;n++){const k=n===1||n===NIGHTS?1:(Math.random()<.55?3:2);let ts;
+  if(n===1)ts=['std'];else if(n===NIGHTS)ts=['boss'];
+  else{for(let g=0;g<30;g++){ts=shuffle(pool.slice()).slice(0,k);ts=[...new Set(ts)];if(ts.length===k&&ts.some(t=>NT[t].risk>=2)&&ts.some(t=>NT[t].risk<=1))break}}
+  rows.push(ts)}
+ const edges=[];for(let n=0;n<NIGHTS-1;n++){const ka=rows[n].length,kb=rows[n+1].length,E=new Set();
+  for(let a=0;a<ka;a++){const b=ka===1?Math.random()*kb|0:Math.round(a*(kb-1)/(ka-1));E.add(a+','+b);if(b+1<kb&&Math.random()<.45)E.add(a+','+(b+1));if(b>0&&Math.random()<.35)E.add(a+','+(b-1))}
+  for(let b=0;b<kb;b++)if(![...E].some(e=>e.split(',')[1]==b)){const a=kb===1?0:Math.round(b*(ka-1)/(kb-1));E.add(a+','+b)}
+  edges.push([...E].map(e=>e.split(',').map(Number)))}
+ return {rows,edges}}
+function reachable(){const r=S.path.length;if(r>=NIGHTS)return [];if(r===0)return S.map.rows[0].map((_,c)=>c);const from=S.path[r-1];return S.map.edges[r-1].filter(e=>e[0]===from).map(e=>e[1])}
+function chooseNode(c){const r=S.path.length;if(!reachable().includes(c))return;S.path.push(c);S.nt=S.map.rows[r][c];S.night=r+1;S.offer=null;S.ev=null;S.newCombo=[];startNight()}
+const clock=m=>{const a=Math.floor(m)+22*60,h=Math.floor(a/60)%24,mm=Math.floor(a%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+function dmgOf(i){if(i.st==='res')return 0;const t=T[i.t];let d=t.d*(i.esc?2:1)*((NTc().dmg||{})[t.cat]||1)*(t.cat==='db'&&combo('dbguard')?.5:1);if(i.st==='mit')d=Math.min(d,1);if(!d)return 0;return Math.max(.5,Math.round(d*mulOf(i.t)*(S.mode==='easy'?DME:DMN)*2)/2)}
+let DME=.5,DMN=.65;
+const live=()=>S.inc.filter(i=>i.st!=='res');
+const find=u=>S.inc.find(x=>x.u===u);
+const noiseOn=()=>S.inc.some(i=>i.st==='act'&&T[i.t].noise);
+function dur(kind,c,i,k){let d;if(kind==='inv')d=combo('obs')?1:has('logs')?5:15;
+ else{d=25*c;if(i&&i.t==='deploy'&&has('flags'))d=5;else if(i&&hints()&&i.rev&&T[i.t].o[k]&&T[i.t].o[k].k==='fix'){if(combo('chatops'))d*=.5;else if(has('runbook'))d*=.8}}
+ return Math.max(1,Math.round(d*(noiseOn()?1.5:1)))}
+const dirty=(...k)=>{for(const x of k)UI.dirty[x]=1};
+function addLog(tx,c){S.log.push({h:clock(S.t),tx,c:c||''});if(S.log.length>60)S.log.shift()}
+function addCard(id){if(S.cards.includes(id))return;const before=combos();S.cards.push(id);for(const c of combos())if(!before.includes(c))S.newCombo.push(c);const c=C[id];if(c.staff)S.staff+=c.staff;if(c.phones)S.phones+=c.phones;if(c.maxb){S.maxb+=c.maxb;S.budget=Math.min(S.maxb,S.budget+c.maxb)}META.cards[id]=1;saveMeta()}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
+
+/* chat */
+const ROLE={cs:{n:'サポート 木村',c:'#ff8a5b'},boss:{n:'部長',c:'#ffb21f'},exec:{n:'事業責任者',c:'#ff4d6a'},you:{n:'あなた',c:'#33c6ff'},dev:{n:'開発チーム',c:'#2ed68a'},bot:{n:'状況共有ボット',c:'#94a3ba'}};
+const CS_T={spike:'サイトが重いって問い合わせが続いてます',webdown:'サイトが開かないって電話が鳴りっぱなしです',bot:'ログインできないってお客さんがいます',disk:'今のところ問い合わせはないです',diskfull:'注文できないって電話が来ています',deploy:'注文ボタンでエラーが出るって問い合わせが来てます',leak:'ときどき遅いって声があります',oom:'注文できないって電話が来ています',slowq:'全体的に遅いって声が増えてます',connmax:'どのページもエラーになるみたいです',cert:'ブラウザに警告が出るって問い合わせが来てます',dns:'一部のお客さんだけ繋がらないみたいです',extapi:'決済できないってお客さんが怒ってます',cache:'急に遅くなったって声が増えてます',batch:'朝のレポートが間に合うか心配です',link:'西日本のお客さんから遅いって声が来てます'};
+const BOSS=['状況どうですか？ 一言だけでも','影響範囲はどのくらい？','原因の見込みはある？','お客さん側にはどう見えてる？','復旧の目処って立ってる？'];
+const EXEC=['まだかかる？ 朝イチの会議で説明しないといけない','SNSでも話題になってるみたい。いつ戻る？','売上への影響はどれくらい？ ざっくりでいい'];
+function say(role,tx,o){const m=Object.assign({id:S.mid++,role,tx,at:S.t},o||{});S.chat.push(m);if(S.chat.length>40)S.chat.shift();dirty('chat','ping','coach');if(m.need){S.stats.pings++;S.nl.pings++;beep(520,.09,.07);setTimeout(()=>beep(520,.09,.07),160)}return m}
+function replyText(i){if(!i)return '調査中です。わかり次第共有します。';const n=T[i.t].n;
+ if(i.st==='res')return `復旧しました。原因は${n}でした。詳しくは明日の振り返りで共有します。`;
+ if(i.st==='mit')return `${n}に暫定対処を入れて被害を抑えています。根本対応を続けます。`;
+ if(i.rev)return `原因は${n}と判明。${i.work?'いま対処中です。':'対処方針を決めています。'}`;
+ return '調査中です。わかり次第共有します。'}
+function answer(id){const m=S.chat.find(x=>x.id===id);if(!m||!m.need||m.done)return;m.done=1;S.stats.replied++;S.nl.replied++;say('you',replyText(find(m.u)));if(Math.random()<.5)say(m.role,'了解、助かる。引き続きお願い')}
+
+/* incidents */
+function spawn(t){const d=T[t];let ttl=d.ttl;let ttlAt=null;
+ if(ttl){ttl*=60;if(S.mode==='easy')ttl+=60;if(cw('ttl').some(c=>c.ttl.includes(d.cat)))ttl+=60;ttlAt=S.t+ttl}
+ const i={u:S.uid++,t,born:S.t,ttlAt,ttl0:ttl,rev:revealed(t),rev0:revealed(t),st:'act',esc:false,tried:[],mitUntil:0,mitAt:0,seed:(Math.random()*2e9|0)+1,ord:shuffle(d.o.map((_,k)=>k)),how:null,work:null,resAt:null};
+ S.inc.push(i);const isNew=!META.seen[t];if(isNew){META.seen[t]=1;saveMeta();S.nl.newT.push(t)}i.nw=isNew;
+ addLog(`アラート発報: ${d.al}`,'r');dirty('al','map','coach');beep(880,.12,.09);setTimeout(()=>beep(660,.14,.09),140);return i}
+function pickType(){const tier=Math.min(4,S.night);const act=new Set(live().map(i=>i.t));
+ const pool=TKEYS.filter(k=>!T[k].chain&&T[k].tier<=tier&&!isNever(k)&&!act.has(k));if(!pool.length)return null;
+ const nw=NTc().w||{};const w=pool.map(k=>(S.wmul[k]||1)*(nw[k]||nw[T[k].cat]||1)*(T[k].tier===tier&&tier>1?1.6:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}return pool[pool.length-1]}
+function spawnRandom(){const t=pickType();if(t)spawn(t)}
+function freeWork(i){if(i.work&&i.work.s!=null&&S.busy[i.work.s]&&S.busy[i.work.s].u===i.u)S.busy[i.work.s]=null;i.work=null;dirty('staff')}
+function resolve(i,how){if(i.st==='res')return;freeWork(i);i.st='res';i.how=how;i.resAt=S.t;i.phoneAt=null;
+ if(how!=='chain'){S.stats.mttr.push(S.t-i.born);S.nl.mttr.push(S.t-i.born);let thx=0;for(const m of S.chat)if(m.u===i.u&&m.need&&!m.done){m.done=1;m.auto=1;thx=1}
+  if(thx)say('boss','戻ったみたいだね。ありがとう！');else if(i.p1&&T[i.t].d)say('cs','問い合わせが止まりました。ありがとうございます！')}
+ dirty('al','map','sheet','coach')}
+function startNight(){S.t=0;S.inc=[];S.chat=[];S.hist=[];S.q=[];S.pen=S.penNext;S.penNext=0;S.phase='night';
+ S.busy=Array(Math.max(1,S.staff-S.pen)).fill(null);S.nl={b0:S.budget,fixed:0,dmg:0,chains:0,newT:[],hand:0,pen:0,mttr:[],pings:0,replied:0};
+ addLog(`第${S.night}夜 当番開始`,'y');
+ const n0=S.night>=5?2:1;S.q.push({at:3});if(n0>1)S.q.push({at:26});
+ for(const f of S.force)S.q.push({at:12,t:f});S.force=[];
+ const nt=NTc();if(nt.boss){S.q.push({at:120,t:'spike',boss:1},{at:121,t:'bot'})}
+ for(const [t,at] of nt.force||[])S.q.push({at,t});
+ say('boss',S.night===1?'今夜の当番よろしく。何かあったらこのチャンネルで状況を教えてね':nt.boss?'今夜0時から年末セール開始。頼んだよ':{quiet:'今夜は静かそう。でも油断せずに',maint:'今夜はメンテナンス。サーバーとDBに気をつけて',release:'今夜は大型リリース。何かあったらすぐ戻してね',storm:'台風が近づいてる。回線まわりに注意',campaign:'テレビで紹介されたらしい。今夜は荒れるよ'}[S.nt]||'今夜もよろしく');
+ for(let k=0;k<40;k++)S.hist.push(ovVals(k-40))}
+const rate=()=>Math.min(1.1,(.24+.075*S.night+(S.mode==='easy'?0:.05))*NTc().rate);
+
+function stepMin(){const m=S.t;
+ for(const q of S.q.filter(q=>q.at<=m)){const t=q.t||pickType();if(q.boss){addLog('0:00 年末セール開始！','y');say('exec','セール始まりました！ アクセスすごいです')}if(t&&!isNever(t)&&!live().some(i=>i.t===t))spawn(t)}
+ S.q=S.q.filter(q=>q.at>m);
+ if(m>=15&&m<NIGHT_MIN-20){if(Math.random()<rate()/60)spawnRandom();if(S.night>=4&&Math.random()<.07*(S.night-3)/60)spawnRandom()}
+ let tot=0;for(const i of S.inc){const d=dmgOf(i)/60;if(d){tot+=d;S.stats.dmg[i.t]=(S.stats.dmg[i.t]||0)+d}}
+ S.budget-=tot;S.nl.dmg+=tot;
+ S.busy.forEach((b,k)=>{if(b&&m>=b.end){S.busy[k]=null;finish(b);dirty('staff')}});
+ for(const i of S.inc){if(i.st==='res')continue;
+  if(i.phoneAt&&m>=i.phoneAt){resolve(i,'phone');S.nl.fixed++;say('dev',`${T[i.t].n}、こちらで直しました。おやすみなさい`);addLog(`開発チームが解決: ${T[i.t].n}`,'g');continue}
+  const au=autoAt(i);if(au&&m>=au.at){if(au.mit){i.sh=1;i.st='mit';i.mitUntil=m+180;addLog(`${T[i.t].n}: 自動復旧スクリプトが暫定対処`,'y');toast(`自動復旧スクリプトが${T[i.t].n}を暫定対処`,'y');dirty('al','map','sheet','coach');continue}
+   resolve(i,'auto');i.by=au.by;S.nl.fixed++;addLog(`${T[i.t].n}: ${au.by?'コンボ『'+COMBO[au.by].n+'』':'仕組み'}が自動で対処`,'g');toast(au.by?`コンボ『${COMBO[au.by].n}』で${T[i.t].n}が自動で片づいた`:`${T[i.t].n}は仕組みが自動で対処しました`,'g');continue}
+  if(i.st==='mit'){if(m>=i.mitUntil){i.st='act';i.ttlAt=m+120;i.tried=[];addLog(`${T[i.t].n}が再発`,'r');toast(`${T[i.t].n}が再発（暫定対処が切れた）`);beep(880,.12,.09);dirty('al','map','sheet','coach')}continue}
+  if(i.ttlAt!=null&&m>=i.ttlAt){const nx=T[i.t].next;i.ttlAt=null;
+   if(nx&&!isNever(nx)){resolve(i,'chain');const j=spawn(nx);j.from=i.t;i.chainTo=j.u;for(const c of S.chat)if(c.u===i.u)c.u=j.u;S.stats.chains++;S.nl.chains++;addLog(`連鎖! ${T[i.t].n} → ${T[nx].n}`,'r');toast(`連鎖！ ${T[nx].n}`);say('cs','SNSで「落ちてる？」って投稿が増えてきました…')}
+   else if(!i.esc){i.esc=true;addLog(`${T[i.t].n}が悪化（被害2倍）`,'r');toast(`${T[i.t].n}が悪化（被害2倍）`);dirty('al','map','sheet')}}
+  if(T[i.t].d&&i.st==='act'){const age=m-i.born;
+   if(!i.p1&&age>=8){i.p1=1;say('cs',CS_T[i.t]||'問い合わせが来ています',{u:i.u})}
+   if(!i.p2&&age>=25){i.p2=1;const auto=has('statusbot');const msg=say('boss',BOSS[i.u%BOSS.length],{u:i.u,need:!auto,due:m+20});if(auto){say('bot',replyText(i));}}
+   if(!i.p3&&age>=75){i.p3=1;const auto=has('statusbot');say('exec',EXEC[i.u%EXEC.length],{u:i.u,need:!auto,due:m+20});if(auto)say('bot',replyText(i))}}}
+ for(const msg of S.chat)if(msg.need&&!msg.done&&m>=msg.due){msg.done=1;msg.late=1;const p=S.mode==='easy'?2:3;S.budget-=p;S.nl.pen+=p;toast(`返信がなかった… ${ROLE[msg.role].n}の不安が上に伝わった（−${p}）`);say('bot',`返信がないまま、${ROLE[msg.role].n}は「状況不明」と上に報告しました（エラーバジェット −${p}）`);dirty('ping')}
+ S.t++;S.hist.push(ovVals(S.t));if(S.hist.length>40)S.hist.shift();
+ if(S.budget<=0){S.budget=0;gameOver();return false}
+ if(S.t>=NIGHT_MIN){dawn();return false}
+ return true}
+
+function finish(b){const i=find(b.u);if(!i||i.st==='res')return;i.work=null;
+ if(b.kind==='inv'){i.rev=true;addLog(`調査完了: ${T[i.t].n}`,'y');if(UI.open!==i.u)toast(`調査完了：${T[i.t].n}。開いて対処を選ぼう`,'y');dirty('al','map','sheet','coach');return}
+ const o=T[i.t].o[b.k];if(UI.open===i.u)UI.res={u:i.u,k:b.k};
+ if(o.k==='fix'){resolve(i,'fix');S.stats.fixed++;S.nl.fixed++;addLog(`解決: ${T[i.t].n}`,'g');if(UI.open!==i.u)toast(`解決！ ${T[i.t].n}`,'g');beep(1046,.1,.07)}
+ else if(o.k==='stop'){i.st='mit';i.mitUntil=S.t+180;addLog(`暫定対処: ${T[i.t].n}`,'y');if(UI.open!==i.u)toast(`しのいだ（暫定対処）：${T[i.t].n}`,'y')}
+ else{S.stats.back++;if(i.st==='act'&&i.ttlAt!=null)i.ttlAt=Math.max(S.t+5,i.ttlAt-30);addLog(`裏目: ${o.t}`,'r');if(UI.open!==i.u)toast(`裏目：${o.t}`)}
+ dirty('al','map','sheet','coach')}
+function assign(u,kind,k){const i=find(u);if(!i||i.st==='res')return;
+ if(i.work)return toast('この障害には、もう誰かが取りかかっています');
+ if(kind==='inv'&&i.rev)return;
+ const s=S.busy.findIndex(b=>!b);if(s<0)return toast('全員手がふさがっています。終わるのを待つか、開発チームに電話を');
+ const c=kind==='fix'?T[i.t].o[k].c:1,d=dur(kind,c,i,k);
+ S.busy[s]={u,kind,k,start:S.t,end:S.t+d,mg:mgMake(i,kind,k,d)};i.work={kind,k,s};if(kind==='fix'&&!i.tried.includes(k))i.tried.push(k);
+ UI.res=null;dirty('al','staff','sheet','coach')}
+function phone(u){const i=find(u);if(!i||i.st==='res'||S.phones<1||i.work)return;S.phones--;const pm=combo('oncall2')?10:30;i.phoneAt=S.t+pm;i.ph0=pm;i.work={kind:'phone'};i.rev=true;
+ say('you',`開発チームさん、夜分にすみません。${T[i.t].n}の対応をお願いできますか`);say('dev',pm<30?'待機してました。10分で直します':'起きました。30分ください');dirty('al','sheet','hud')}
+
+function dawn(){let pen=0;for(const i of live())pen+=i.st==='act'?4:2;
+ S.budget-=pen;S.nl.hand=pen;S.busy=S.busy.map(()=>null);
+ if(S.budget<=0){S.budget=0;return gameOver()}
+ S.budget=Math.round(S.budget);S.nl.slo=0;if(combo('slo')&&S.night<NIGHTS){const g=Math.min(8,S.maxb-S.budget);S.budget+=g;S.nl.slo=g}S.phase='dawn';beep(523,.12,.06);setTimeout(()=>beep(784,.2,.06),150)}
+function gameOver(){S.phase='over';S.budget=0;META.runs++;META.best=Math.max(META.best,S.night-1);saveMeta()}
+function win(){S.phase='win';META.runs++;META.wins++;META.best=Math.max(META.best,NIGHTS);saveMeta()}
+function afterDawn(){if(S.night>=NIGHTS)return win();
+ if(S.night%2===0){const pool=EV.filter(e=>!S.evUsed.includes(e.id));const e=pool[Math.random()*pool.length|0];if(e){S.ev=e.id;S.evUsed.push(e.id);S.phase='event';return}}
+ makeOffer()}
+function makeOffer(){const nt=NTc(),n=nt.offer||3,rmin=nt.rareMin!=null?nt.rareMin:(nt.risk>=2?1:0);
+ let pool=Object.keys(C).filter(k=>!has(k));if(nt.risk<1)pool=pool.filter(k=>!C[k].r);
+ const pick=[];if(nt.risk>=2){const comp=shuffle(pool.filter(completes));if(comp.length)pick.push(comp[0])}
+ for(const k of shuffle(pool.filter(k=>C[k].r))){if(pick.filter(x=>C[x].r).length>=rmin)break;if(!pick.includes(k))pick.push(k)}
+ for(const k of shuffle(pool.slice())){if(pick.length>=n)break;if(!pick.includes(k))pick.push(k)}
+ S.offer=shuffle(pick.slice(0,n));S.picks=nt.picks||1;S.rested=0;S.newCombo=[];S.phase='reward'}
+function takeCard(id){if(S.phase!=='reward')return;if(id==='rest'){if(S.rested)return;S.rested=1;S.budget=Math.min(S.maxb,S.budget+20)}else{if(!S.offer.includes(id))return;addCard(id);S.offer=S.offer.filter(x=>x!==id)}
+ S.picks--;if(S.picks<=0||(!S.offer.length&&S.rested))S.phase='map'}
+function nextNight(){S.phase='map'}
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(f,d,v){if(!UI.sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
+function unlockAudio(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+
+/* ---------- metrics ---------- */
+const nz=(s,m)=>{const x=Math.sin(s*12.9898+m*78.233)*43758.5453;return x-Math.floor(x)};
+const cl01=x=>Math.max(0,Math.min(1,x));
+function val(i,m){const M=T[i.t].m,b=M.b,p=M.p,span=Math.abs(p-b);let v=b;
+ if(m>=i.born-120){const x=m-i.born;
+  if(M.sh==='rise')v=b+(p-b)*cl01((x+90)/100);
+  else if(M.sh==='saw')v=b+(p-b)*(((m+i.seed%50)%50)/49)*(.5+.5*cl01((x+150)/160));
+  else if(x>=0){if(M.sh==='spike')v=b+(p-b)*cl01(x/12);else if(M.sh==='step')v=b+(p-b)*cl01(x/2);else if(M.sh==='drop')v=b+(p-b)*cl01(x/6);else if(M.sh==='flap')v=(m%6)<2?p:b+(p-b)*.4}}
+ if(i.resAt!=null&&m>=i.resAt&&i.how!=='chain'){const y=cl01((m-i.resAt)/8);v=v*(1-y)+b*y}
+ else if(i.st==='mit'&&i.mitUntil&&m>=i.mitUntil-180)v=(v+b)/2;
+ return v+(nz(i.seed,m)-.5)*span*.06}
+const OVC={rps:{spike:4600,webdown:-800,bot:2600,dns:-300,cert:-500},err:{deploy:8,webdown:58,diskfull:40,oom:38,connmax:30,extapi:5,cert:18,dns:12,bot:1.5,slowq:1,cache:2},p95:{spike:900,slowq:1500,cache:900,connmax:2600,link:700,batch:450,leak:250,webdown:4000,bot:300,oom:900}};
+function ovVals(m){const o={rps:1200+(nz(7,m)-.5)*160,err:.3+nz(9,m)*.2,p95:180+nz(11,m)*40};
+ if(S&&S.inc)for(const i of S.inc){if(m<i.born)continue;let f=cl01((m-i.born)/8);if(i.resAt!=null&&m>=i.resAt)f*=1-cl01((m-i.resAt)/8);else if(i.st==='mit')f*=.3;if(!f)continue;
+  for(const k in OVC){const a=OVC[k][i.t];if(a)o[k]+=a*f*(i.esc?1.6:1)}}
+ o.rps=Math.max(80,o.rps);return o}
+
+/* ---------- drawing ---------- */
+function bad(i){const m=T[i.t].m;return m.p<m.b}
+function spark(pts,thr,col,H,showThr,lower){const W=300;let lo=Math.min(...pts,thr),hi=Math.max(...pts,thr);const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;
+ const X=k=>k/(pts.length-1)*W,Y=v=>H-(v-lo)/(hi-lo)*H;const line=pts.map((v,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${W} ${H}L0 ${H}Z" fill="${col}" fill-opacity=".14"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>${showThr?`<line x1="0" x2="${W}" y1="${Y(thr).toFixed(1)}" y2="${Y(thr).toFixed(1)}" stroke="var(--warn)" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>`:''}</svg>`}
+function chart(i,big){const M=T[i.t].m,n=big?40:24,pts=[];for(let k=n-1;k>=0;k--)pts.push(val(i,S.t-k));const last=pts[pts.length-1],over=bad(i)?last<M.thr:last>M.thr;
+ return spark(pts,M.thr,over?'var(--crit)':i.st==='mit'?'var(--mit)':'var(--acc)',big?90:30,big)}
+const fmt=(v,m)=>(Math.abs(m.p)>=100||Math.abs(m.b)>=100?Math.round(v).toLocaleString():v.toFixed(1))+m.u;
+function ovHtml(){const H=S.hist,cur=H[H.length-1];const defs=[['rps','リクエスト数',v=>Math.round(v).toLocaleString()+' rps',3000],['err','エラー率（5xx）',v=>v.toFixed(1)+'%',5],['p95','p95 応答時間',v=>Math.round(v).toLocaleString()+' ms',1000]];
+ return defs.map(([k,l,f,thr])=>{const over=cur[k]>thr;return `<div class="ovc${over?' hot':''}"><div class="cl"><span>${l}</span><b class="num">${f(cur[k])}</b></div>${spark(H.map(h=>h[k]),thr,over?'var(--crit)':'var(--acc)',44,true)}</div>`}).join('')}
+
+function sevOf(i){if(i.st==='mit')return 'mit';return T[i.t].d>=5||i.esc?'crit':'warn'}
+function nodeState(n){const xs=live().filter(i=>T[i.t].node===n);if(!xs.length)return '';if(xs.some(i=>sevOf(i)==='crit'))return 'crit';if(xs.some(i=>i.st==='act'))return 'warn';return 'mit'}
+function mapSvg(lay){const L=POS[lay],P=L.p,w=L.w,h=L.h;
+ const ed=EDGES.map(([a,b])=>{const st=nodeState(a)||nodeState(b);return `<path class="ed${st==='crit'||st==='warn'?' bad':''}" d="M${P[a][0]} ${P[a][1]}L${P[b][0]} ${P[b][1]}"/>`}).join('');
+ const nd=Object.keys(P).map(n=>{const st=nodeState(n),xs=live().filter(i=>T[i.t].node===n);const sub=n==='user'?(S.budget<S.maxb*.35?'怒っている':'ふつう'):xs.length?`${xs.length}件 ${xs.some(i=>i.st==='act')?'異常':'暫定対処中'}`:'正常';
+  return `<g class="nd ${st?'s-'+st:''}" data-node="${n}" transform="translate(${P[n][0]} ${P[n][1]})" role="button" aria-label="${NODES[n]} ${sub}"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="12"/><circle class="dot" cx="${-w/2+14}" cy="${-h/2+14}" r="5"/><text class="nm" y="-1" font-size="${L.fs}">${NODES[n]}</text><text class="ss" y="${L.fs+3}" font-size="${L.fs-2}">${sub}</text></g>`}).join('');
+ return `<svg viewBox="0 0 ${L.vb[0]} ${L.vb[1]}" role="img" aria-label="システム構成図">${ed}${nd}</svg>`}
+
+/* ---------- views ---------- */
+const mins=n=>{n=Math.max(0,Math.ceil(n));return n>=60?`${Math.floor(n/60)}時間${n%60?n%60+'分':''}`:`${n}分`};
+const iname=i=>i.rev?T[i.t].n:'原因不明のアラート';
+function whenText(i){const d=T[i.t];if(i.st==='res')return '';
+ if(i.work&&i.work.kind==='phone')return `開発チームが対応中 · あと${mins(i.phoneAt-S.t)}`;
+ const au=autoAt(i);if(au&&!au.mit)return `${au.by?'コンボで':'仕組みが'}自動で対処中 · あと${mins(au.at-S.t)}`;
+ if(au&&au.mit)return `自動復旧まで あと${mins(au.at-S.t)}`;
+ if(i.st==='mit')return `暫定対処中 · 再発まで${mins(i.mitUntil-S.t)}`;
+ if(i.esc)return '悪化中（被害2倍）';
+ if(i.ttlAt!=null)return `${d.next&&!isNever(d.next)?'連鎖':'悪化'}まで ${mins(i.ttlAt-S.t)}`;
+ return ''}
+function urgent(i){return i.st==='act'&&i.ttlAt!=null&&i.ttlAt-S.t<=30}
+function jobOf(i){const w=i.work;if(!w)return null;if(w.kind==='phone')return {who:'開発チーム',tx:'対応中',p:1-(i.phoneAt-S.t)/(i.ph0||30),left:i.phoneAt-S.t};
+ const b=S.busy[w.s];if(!b)return null;return {who:NAMES[w.s],tx:b.kind==='inv'?'調査中':'対処中：'+T[i.t].o[b.k].t,p:(S.t-b.start)/(b.end-b.start),left:b.end-S.t}}
+const pct=p=>Math.round(cl01(p)*100);
+
+function viewTitle(){const run=loadRun();const seen=Object.keys(META.seen).length;
+ return `<div class="wrap title"><div class="hero"><div><h1>障害ローグライク</h1>
+ <p>今夜もあなたが夜間当番。どの夜に当番に入るかは、分かれ道のマップで自分で選びます。荒れる夜ほど良いカードが手に入り、カードは組み合わせると「コンボ」で障害が勝手に片づくようになる。時計の止まらない夜を7回しのいで、最後の年末セールを乗り切れ。エラーバジェットが尽きたら最初から。</p>
+ <div class="starts"><button class="btn pri big" data-a="start" data-m="easy">見習いで始める</button><button class="btn big" data-a="start" data-m="normal">本番で始める</button>${run?`<button class="btn big" data-a="resume">続きから（第${run.night}夜）</button>`:''}<button class="btn big" data-a="codex">図鑑 ${seen}/${TKEYS.length}</button></div>
+ <p class="rec" style="margin-top:12px">見習いは時間がゆっくり進み、障害を開いている間はほぼ止まります。悪化まで1時間長く、正しい対処に印がつきます。音が鳴ります（右上で消せます）。${META.runs?`これまで ${META.runs}回挑戦、最高 第${META.best}夜、クリア ${META.wins}回。`:''}</p></div>${poster}</div>
+ <div class="how"><div><b>1. 夜を選ぶ</b><span>静かな夜で守るか、荒れる夜で良いカードを狙うか</span></div><div><b>2. 鳴ったら人を割り当てる</b><span>「調べる」で原因が見える。作業中のメンバーは手がふさがる</span></div><div><b>3. 間に合わせる</b><span>「連鎖まで◯分」が0になる前に直す。部長の催促にも一言返す</span></div><div><b>4. コンボを組む</b><span>相性のいいカードがそろうと、障害が自然に消えていく</span></div></div></div>`}
+
+function viewHud(){
+ return `<header class="hud"><div class="wrap"><div class="nt">${S.mode==='easy'?'見習い · ':'本番 · '}第<b>${S.night}</b>夜 / ${NIGHTS}<br><span class="ntn r${NTc().risk}">${NTc().n}</span></div><div class="clkw"><div class="clk num" id="clk">${clock(S.t)}</div><span class="ff" id="ff"></span></div>
+ <div class="bud"><div class="lb"><span>エラーバジェット <span class="rate num" id="rate"></span></span><b id="bud" class="num"></b></div><div class="bar"><i id="bar"></i></div></div>
+ <div class="spd" role="group" aria-label="時間の速さ"><button data-spd="0" aria-label="一時停止"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" rx="1" fill="currentColor"/><rect x="9" y="2" width="4" height="12" rx="1" fill="currentColor"/></svg></button><button data-spd="1">×1</button><button data-spd="2">×2</button></div>
+ <button class="ib" data-a="snd" id="snd">${UI.sound?'音 あり':'音 なし'}</button><button class="ib" data-a="codex">図鑑</button><button class="ib" data-a="deck">カード ${S.cards.length}${combos().length?` · コンボ ${combos().length}`:''}</button></div></header>`}
+
+function alertCard(i){const d=T[i.t],sv=sevOf(i),dm=dmgOf(i),j=jobOf(i);
+ const pill=i.st==='mit'?'<span class="pill p-mit">暫定対処中</span>':sv==='crit'?'<span class="pill p-crit">Critical</span>':'<span class="pill p-warn">Warning</span>';
+ return `<button class="al ${sv}${urgent(i)?' urg':''}" data-open="${i.u}" data-alu="${i.u}"><div class="top">${pill}${i.nw?'<span class="pill p-new">NEW</span>':''}${i.work&&i.work.kind!=='phone'&&S.busy[i.work.s]&&S.busy[i.work.s].mg&&!S.busy[i.work.s].mg.res?'<span class="pill p-mg">ミニ作業</span>':''}<span class="an">${d.al}</span></div>
+ <div class="nm">${iname(i)}</div>
+ <div class="ft"><span><span data-cd="${i.u}">${whenText(i)}</span><br><span class="dm">−${dm}</span> / 時</span><span class="spk" data-spk="${i.u}">${chart(i,false)}</span></div>
+ ${j?`<div class="job"><span data-jt="${i.u}">${j.who} · ${j.tx}</span><i class="pb"><b data-jp="${i.u}" style="width:${pct(j.p)}%"></b></i></div>`:''}</button>`}
+function alertsHtml(){const L=live().sort((a,b)=>(b.st==='act')-(a.st==='act')||dmgOf(b)-dmgOf(a)||a.u-b.u),R=S.inc.filter(i=>i.st==='res');
+ return `${L.length?`<div class="als">${L.map(alertCard).join('')}</div>`:'<div class="calm">すべて正常。静かな夜です。</div>'}
+ ${R.length?`<div class="done">${R.slice(-8).map(i=>`<span>${i.how==='chain'?'→ 連鎖':'✓'} ${T[i.t].n}</span>`).join('')}</div>`:''}`}
+
+function chatHtml(){return S.chat.slice(-16).map(m=>{const r=ROLE[m.role];return `<div class="msg"><span class="av" style="background:${r.c}">${r.n[0]}</span><div><div class="mh"><b style="color:${r.c}">${r.n}</b><span class="num">${clock(m.at)}</span></div><p>${m.tx}</p>${m.need&&!m.done?`<button class="btn sm pri" data-ans="${m.id}">状況を返信</button>`:m.late?'<span class="late">返信なし</span>':''}</div></div>`}).join('')||'<p class="note" style="margin:0">まだ静かです。</p>'}
+
+function staffHtml(){return S.busy.map((b,k)=>{const i=b&&find(b.u);const p=b?pct((S.t-b.start)/(b.end-b.start)):0;
+ return `<button class="stf${b?' busy':''}" ${b?`data-open="${b.u}"`:'tabindex="-1"'}>${person(!b,k)}<span class="sx"><b>${NAMES[k]}</b><small data-st="${k}">${b?`${b.kind==='inv'?'調査中':'対処中'} · ${i?iname(i):''}`:'手が空いている'}</small><i class="pb"><b data-sp2="${k}" style="width:${p}%"></b></i></span></button>`}).join('')+
+ `<div class="phc"><span>電話</span><b class="num" id="phn">${S.phones}</b></div>`}
+function pending(){return S.chat.filter(m=>m.need&&!m.done)}
+function pingHtml(){const p=pending()[0];if(!p)return '';const r=ROLE[p.role];
+ return `<div class="ping"><span class="av" style="background:${r.c}">${r.n[0]}</span><span class="pt"><b>${r.n}</b>「${p.tx}」</span><span class="pc num" data-pc>あと${mins(p.due-S.t)}</span><button class="btn pri" data-ans="${p.id}">状況を返信</button></div>`}
+function coachText(){if(!(S.mode==='easy'||S.night===1))return '';const L=live(),free=S.busy.some(b=>!b);
+ if(pending().length)return '部長が状況を聞いています。「状況を返信」で一言返そう';
+ const unk=L.find(i=>i.st==='act'&&!i.rev&&!i.work);if(unk&&free)return 'アラートをタップして「調べる」。調べている間も時計は進みます';
+ const kn=L.find(i=>i.st==='act'&&i.rev&&!i.work&&!(autoAt(i)&&!autoAt(i).mit));if(kn&&free)return `原因がわかった：${T[kn.t].n}。開いて対処を選ぼう`;
+ if(mgWait())return '作業中の障害を開くと、待ち時間にミニ作業ができます。当たれば時間が縮みます';
+ if(L.some(i=>i.st==='act')&&!free)return '全員作業中。ほかにすることがない間は早送りで進みます';
+ if(L.length)return '作業の終わりを待とう。暫定対処は3時間で切れるので、あとで直す';
+ return '静かな時間。早送りで進みます'}
+
+function viewNight(){const lay=(UI.mw||800)<620?'t':'w';
+ return `${viewHud()}<main class="wrap board">
+ <section class="pan p-al"><div class="ph"><b>発報中のアラート</b><span>タップで開く</span></div><div id="als">${alertsHtml()}</div></section>
+ <section class="pan p-ch"><div class="ph"><b># war-room</b><span>Slack</span></div><div class="chat" id="chat">${chatHtml()}</div></section>
+ <section class="pan p-ov"><div class="ph"><b>ダッシュボード</b><span>直近40分 · 全体</span></div><div class="ov" id="ov">${ovHtml()}</div></section>
+ <section class="pan p-map"><div class="ph"><b>サービスマップ</b><span>ノードをタップで詳細</span></div><div id="map">${mapSvg(lay)}</div></section>
+ </main>
+ <div class="dock"><div class="wrap"><div class="staff" id="staff">${staffHtml()}</div><div id="ping">${pingHtml()}</div><div class="coach" id="coach"></div></div></div>`}
+
+function viewSheet(){const i=find(UI.open);if(!i)return '';const d=T[i.t],m=d.m,cur=val(i,S.t),j=jobOf(i);
+ const res=UI.res&&UI.res.u===i.u?UI.res:null;
+ let out='';
+ if(res){const o=d.o[res.k];out=`<div class="out ${o.k}"><b>${o.k==='fix'?'解決！（恒久対処）':o.k==='stop'?'しのいだ（暫定対処・3時間で切れる）':'裏目に出た'}</b>${o.w}${o.k==='bad'&&i.st==='act'?' 悪化までの時間が30分縮みました。':''}</div>`}
+ else if(i.st==='res'){out=i.how==='phone'?`<div class="out fix"><b>開発チームが直してくれました</b>エスカレーションは恥ではありません。手に負えないと思ったら早めに呼ぶのも当番の仕事です。</div>`:i.how==='auto'?`<div class="out fix"><b>仕組みが自動で対処しました</b>カードで入れた自動化が、人の手を使わずに片づけてくれました。</div>`:i.how==='chain'?`<div class="out bad"><b>間に合わず、連鎖した</b>放置しているうちに、もっと大きな障害に変わりました。${i.chainTo?`<button class="btn" style="margin-top:8px" data-open="${i.chainTo}">連鎖した障害を開く</button>`:''}</div>`:''}
+ const hint=hints()&&i.rev,lock=!!i.work||i.st==='res';
+ const opts=i.st==='res'?`<div class="row"><button class="btn pri big" data-a="close">閉じる</button></div>`:`<div class="box"><h3>対処を選ぶ（作業中は担当者の手がふさがります）</h3><div class="opts">${i.ord.map(k=>{const o=d.o[k],tr=i.tried.includes(k);return `<button class="op${hint&&o.k==='fix'?' hint':''}${tr?' tried':''}" data-fix="${k}" data-u="${i.u}"${lock?' disabled':''}><span>${hint&&o.k==='fix'?'<span class="tag">手順書どおり</span>':''}${o.t}${tr?'（試した）':''}</span><small>${dur('fix',o.c,i,k)}分</small></button>`}).join('')}</div>
+ ${S.phones?`<div class="row"><button class="btn" data-phone="${i.u}"${lock?' disabled':''}>開発チームに電話（${combo('oncall2')?10:30}分で直してくれる・残り${S.phones}回）</button></div>`:''}</div>`;
+ const head=i.st==='res'?`<span class="pill p-ok">解決済み</span>`:i.st==='mit'?`<span class="pill p-mit">暫定対処中</span>`:`<span class="pill ${sevOf(i)==='crit'?'p-crit':'p-warn'}">${sevOf(i)==='crit'?'Critical':'Warning'} · −${dmgOf(i)}/時</span>`;
+ const terms=i.rev?`<div class="terms">${d.tm.map(t=>`<button class="${UI.term===t?'on':''}" data-term="${t}">${t}</button>`).join('')}</div>${UI.term&&d.tm.includes(UI.term)?`<div class="tdef"><b>${UI.term}</b>：${G[UI.term]}</div>`:''}`:'';
+ return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-label="${iname(i)}">
+ <div class="mini"><span class="num" id="sclk">${clock(S.t)}</span><span>エラーバジェット <b class="num" id="sbud">${Math.round(S.budget)}</b></span><span class="slow">${S.mode==='easy'?'開いている間は時間がゆっくり':''}</span></div>
+ <div class="sh-h"><div>${head} <span class="cd2" data-cd="${i.u}">${whenText(i)}</span><h2>${iname(i)}</h2><div class="note num">${d.al}</div></div><button class="x" data-a="close" aria-label="閉じる">×</button></div>
+ <div class="chart"><div class="cl"><span>${m.l} · 直近40分</span><b id="scur">${fmt(cur,m)}</b></div><div id="sch">${chart(i,true)}</div><div class="cl"><span>破線: アラートの閾値 ${fmt(m.thr,m)}</span><span>${NODES[d.node]}</span></div></div>
+ <p class="sym">${d.sym}</p>${out}
+ ${j?`<div class="box job2"><h3>${j.who}が作業中</h3><div class="jl"><span>${j.tx}</span><b class="num" id="sjl">あと${mins(j.left)}</b></div><i class="pb big"><b id="sjp" style="width:${pct(j.p)}%"></b></i>${mgHtml(i)}</div>`:''}
+ ${i.rev?`<div class="box"><h3>調査でわかったこと</h3><ul class="clues">${d.cl.map(c=>`<li>${c}</li>`).join('')}</ul>${S.mode==='easy'?`<p class="mi">見立て：${d.why}</p>`:''}</div>`:`<div class="box"><h3>まだ原因がわからない</h3><p class="note" style="margin:0 0 10px">ログやグラフを調べると、原因の手がかりが出ます。調べずに対処を選ぶこともできますが、当てずっぽうです。</p><button class="btn pri" data-inv="${i.u}"${lock?' disabled':''}>調べる（${dur('inv',1,i)}分${has('logs')?' · ログ集約':''}）</button></div>`}
+ ${opts}${terms}</div></div>`}
+
+function viewDawn(){const N=S.nl;const L=S.inc;const mt=N.mttr.length?Math.round(N.mttr.reduce((a,b)=>a+b,0)/N.mttr.length):0;
+ return `<div class="wrap scr"><p class="lead">06:00 夜明け · ${NTc().n}</p><h1>第${S.night}夜を乗り切った</h1>
+ <div class="kpis"><div><span>解決した障害</span><b>${N.fixed}</b></div><div><span>平均復旧時間（MTTR）</span><b>${mt?mins(mt):'—'}</b></div><div><span>催促への返信</span><b>${N.pings?`${N.replied}/${N.pings}`:'—'}</b></div><div><span>エラーバジェット</span><b>${S.budget}</b></div></div>
+ <div class="ilist">${L.map(i=>`<div><span>${T[i.t].n}${i.nw?' <span class="pill p-new">NEW</span>':''}</span><span class="note">${i.st==='res'?{fix:`恒久対処で解決 · ${mins(i.resAt-i.born)}`,auto:'仕組みが自動で対処',phone:'開発チームに電話',chain:'連鎖して悪化'}[i.how]:i.st==='mit'?'暫定対処のまま引き継ぎ':'未解決で引き継ぎ'}</span></div>`).join('')||'<div><span>障害なし</span></div>'}</div>
+ <p class="lead">今夜の被害 −${Math.round(N.dmg)}${N.pen?`、催促の放置 −${N.pen}`:''}${N.hand?`、日勤への引き継ぎ −${N.hand}`:''}。${N.chains?`連鎖 ${N.chains}回。`:''}${N.slo?`コンボ『SLO運用』で +${N.slo}。`:''}${(()=>{const a=L.filter(i=>i.by).length;return a?`コンボで自動で片づいた障害 ${a}件。`:''})()}</p>
+ <div><button class="btn pri big" data-a="next">${S.night>=NIGHTS?'結果を見る':'報酬を受け取る'}</button></div></div>`}
+
+const stars=r=>r?'危険度 '+'★'.repeat(r)+'☆'.repeat(3-r):'危険度 ☆☆☆';
+function comboLines(id){return Object.keys(COMBO).filter(c=>COMBO[c].need.includes(id)).map(c=>{const o=COMBO[c].need.filter(x=>x!==id),on=S&&o.every(has),done=S&&combo(c);
+ return `<span class="cb${done?' done':on?' ready':''}">${done?'コンボ成立':on?'あと1枚でコンボ！':'コンボ'}：${o.map(x=>C[x].n).join('＋')} →『${COMBO[c].n}』</span>`}).join('')}
+function cardHtml(id){const c=C[id];return `<button class="cd k-${c.k}${c.r?' rare':''}" data-card="${id}">${ICON[c.k]}<span class="ck">${KN[c.k]}${c.r?' <span class="rr">レア</span>':''}</span><b>${c.n}</b><p>${c.d}</p>${comboLines(id)}${c.tm?`<span class="tm">用語：${c.tm}</span>`:''}</button>`}
+function comboBox(ids){return ids.map(c=>`<div class="cbx"><b>コンボ成立！『${COMBO[c].n}』</b><span>${COMBO[c].need.map(x=>C[x].n).join(' ＋ ')}：${COMBO[c].d}</span></div>`).join('')}
+function viewMap(){const M=S.map,R2=reachable();if(UI.sel==null||!R2.includes(UI.sel))UI.sel=R2.length===1?R2[0]:null;
+ const W=640,RH=104,H=NIGHTS*RH+16,X=(r,c)=>{const k=M.rows[r].length;return 110+(c+1)*(W-150)/(k+1)},Y=r=>36+r*RH;const cur=S.path.length;
+ const ed=M.edges.map((E,r)=>E.map(([a,b])=>{const on=S.path[r]===a&&S.path[r+1]===b,nx=r===cur-1&&S.path[r]===a;return `<path class="me${on?' on':nx?' nx':''}" d="M${X(r,a)} ${Y(r)}L${X(r+1,b)} ${Y(r+1)}"/>`}).join('')).join('');
+ const nd=M.rows.map((row,r)=>`<text class="mrow" x="14" y="${Y(r)+5}">第${r+1}夜</text>`+row.map((t,c)=>{const nt=NT[t],vis=S.path[r]===c,can=r===cur&&R2.includes(c),sel=can&&UI.sel===c,past=r<cur&&!vis;
+  return `<g class="mn r${nt.risk}${vis?' vis':''}${can?' can':''}${sel?' sel':''}${past?' past':''}" ${can?`data-mnode="${c}" role="button" aria-label="${nt.n} ${stars(nt.risk)}"`:''} transform="translate(${X(r,c)} ${Y(r)})">${can?'<circle class="ring" r="34"/>':''}<circle r="26"/><text class="gl" y="7">${vis?'✓':nt.g}</text><text class="lb" y="46">${nt.n}</text></g>`}).join('')).join('');
+ const s2=UI.sel!=null?NT[M.rows[cur][UI.sel]]:null;
+ return `<div class="wrap scr mapscr"><div class="mh2"><div><p class="lead">${S.mode==='easy'?'見習い':'本番'} · エラーバジェット ${S.budget}/${S.maxb} · 当番 ${S.staff}人 · 電話 ${S.phones}回</p><h1>${cur===0?'今週の当番表':'次はどの夜に入る？'}</h1><p class="lead">${cur===0?'7夜のルートです。荒れる夜（★の多い夜）ほど、終わったあとに良いカードが手に入ります。':'線でつながった夜から選べます。荒れる夜ほど報酬が良く、静かな夜はひと息つけます。'}</p></div><button class="btn" data-a="deck">カード ${S.cards.length}${combos().length?` · コンボ ${combos().length}`:''}</button></div>
+ ${comboBox(S.newCombo||[])}
+ <div class="mapw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="当番のルートマップ">${ed}${nd}</svg></div></div>
+ <div class="dock mapdock"><div class="wrap">${s2?`<div class="mi2"><b>第${cur+1}夜 · ${s2.n}</b><span class="st r${s2.risk}">${stars(s2.risk)}</span><p>${s2.d}</p><p class="note">報酬：${s2.rew}</p></div><button class="btn pri big" data-a="enter">この夜に入る</button>`:`<div class="mi2"><p class="note" style="margin:0">光っている夜をタップして選んでください。</p></div>`}</div></div>`}
+function viewReward(){const nt=NTc();return `<div class="wrap scr"><p class="lead">第${S.night}夜（${nt.n}）を乗り切った · エラーバジェット ${S.budget}/${S.maxb}</p><h1>${S.picks>1?`カードを${S.picks}枚選べる`:'システムを1つ強くする'}</h1>
+ <p class="lead">${nt.risk>=3?'荒れた夜を越えたごほうびに、レアカードが多めに出ています。':nt.risk>=2?'レアカードが混ざっています。':nt.risk<1?'静かな夜のあとは、ふつうのカードだけです。':''} 「あと1枚でコンボ！」のカードは、持っているカードと組んで強い効果になります。</p>
+ ${comboBox(S.newCombo||[])}
+ <div class="cards">${S.offer.map(cardHtml).join('')}${S.rested?'':`<button class="cd k-rest" data-card="rest">${ICON.rest}<span class="ck">休む</span><b>ぐっすり眠る</b><p>エラーバジェットが20回復する（上限${S.maxb}）。</p></button>`}</div>
+ ${S.cards.length?`<div><p class="note">持っているカード</p><div class="deck">${S.cards.map(k=>`<span>${C[k].n}</span>`).join('')}</div></div>`:''}</div>`}
+
+function viewEvent(){const e=EV.find(x=>x.id===S.ev);return `<div class="wrap scr"><p class="lead">朝 9:00 · 帰る前にひとつ</p><h1>相談が来た</h1><div class="ev"><span class="who">${e.who}</span><q>${e.q}</q><div class="ch"><button data-ev="a"><b>${e.a.t}</b><span>${e.a.s}</span></button><button data-ev="b"><b>${e.b.t}</b><span>${e.b.s}</span></button></div></div></div>`}
+function viewEnd(won){const top=Object.entries(S.stats.dmg).sort((a,b)=>b[1]-a[1]).slice(0,3);const tips={spike:'オートスケーリング',deploy:'カナリアリリース',disk:'ログローテーション標準化',cert:'証明書の自動更新',bot:'WAF',slowq:'DB監視',connmax:'DBレプリカ',webdown:'Web冗長化',diskfull:'ログローテーション標準化',oom:'インフラ監視',leak:'インフラ監視',dns:'外形監視',extapi:'サーキットブレーカー',cache:'キャッシュ冗長化',batch:'ジョブの重複起動防止',link:'冗長回線'};
+ const M=S.stats.mttr,mt=M.length?Math.round(M.reduce((a,b)=>a+b,0)/M.length):0;
+ return `<div class="wrap scr"><p class="lead">${won?'7夜を完走':'SLO違反'}</p><h1>${won?(S.mode==='easy'?'見習い卒業。サービスは守られた':'あなたの当番で、サービスは守られた'):`第${S.night}夜、エラーバジェットが尽きた`}</h1>
+ <div class="kpis"><div><span>解決した障害</span><b>${S.stats.fixed}</b></div><div><span>平均復旧時間</span><b>${mt?mins(mt):'—'}</b></div><div><span>連鎖</span><b>${S.stats.chains}</b></div><div><span>催促への返信</span><b>${S.stats.pings?`${S.stats.replied}/${S.stats.pings}`:'—'}</b></div></div>
+ ${top.length?`<div class="box"><h3>ポストモーテム：被害の大きかった障害</h3><div class="ilist">${top.map(([t,v])=>`<div><span>${T[t].n} <span class="note">−${Math.round(v)}</span></span><span class="note">${tips[t]?'効くカード：'+tips[t]:'閾値の見直しが効く'}</span></div>`).join('')}</div></div>`:''}
+ <p class="lead">通ったルート：${S.path.map((c,r)=>NT[S.map.rows[r][c]].n).join(' → ')}${combos().length?`<br>成立したコンボ：${combos().map(c=>COMBO[c].n).join('、')}`:''}</p>
+ <p class="lead">図鑑 ${Object.keys(META.seen).length}/${TKEYS.length} · ${won?(S.mode==='easy'?'次は「本番」で。時間は止まりません。':'見事な当番ぶりでした。'):'図鑑の知識は次の挑戦に持ち越されます。'}</p>
+ <div class="starts"><button class="btn pri big" data-a="start" data-m="${S.mode}">もう一度</button><button class="btn big" data-a="codex">図鑑を見る</button><button class="btn big" data-a="title">タイトルへ</button></div></div>`}
+
+function viewModal(){if(!UI.modal)return '';let body='';
+ if(UI.modal==='deck'){body=`<h2 style="margin:0">持っているカード</h2><div class="cards" style="margin-top:12px">${S&&S.cards.length?S.cards.map(cardHtml).join('').replace(/data-card=/g,'data-x='):'<p class="note">まだありません。夜明けに1枚ずつ選べます。</p>'}</div><h2 style="margin:18px 0 0">コンボ一覧</h2><div class="cx" style="margin-top:12px">${Object.keys(COMBO).map(c=>{const o=COMBO[c],hv=o.need.filter(k=>S&&has(k)).length;return `<div class="${S&&combo(c)?'on':hv?'':'lk'}"><b>${S&&combo(c)?'成立 · ':hv?'あと1枚 · ':''}${o.n}</b>${o.need.map(k=>C[k].n).join(' ＋ ')}<br>${o.d}</div>`}).join('')}</div>`}
+ else{const tab=UI.tab;
+  const inc=TKEYS.map(k=>{const d=T[k];if(!META.seen[k])return `<div class="lk"><b>？？？</b>まだ出会っていない障害${d.chain?'（放置すると現れる）':''}</div>`;const fx=d.o.find(o=>o.k==='fix');
+   return `<div><b>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${d.sym}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
+  const gl=Object.entries(G).map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('');
+  const cd=Object.keys(C).map(k=>META.cards[k]?`<div><b>${C[k].n}</b>${C[k].d}</div>`:`<div class="lk"><b>？？？</b>${KN[C[k].k]}のカード</div>`).join('');
+  body=`<h2 style="margin:0">図鑑</h2><div class="tabs"><button class="${tab==='inc'?'on':''}" data-tab="inc">障害 ${Object.keys(META.seen).length}/${TKEYS.length}</button><button class="${tab==='gl'?'on':''}" data-tab="gl">用語 ${Object.keys(G).length}</button><button class="${tab==='cd'?'on':''}" data-tab="cd">カード ${Object.keys(META.cards).length}/${Object.keys(C).length}</button></div><div class="cx">${tab==='inc'?inc:tab==='gl'?gl:cd}</div>`}
+ return `<div class="veil" data-a="mclose"><div class="mod" role="dialog"><div class="sh-h"><div></div><button class="x" data-a="mclose" aria-label="閉じる">×</button></div>${body}</div></div>`}
+
+function viewOver(){if(!S||S.phase!=='night')return '';
+ if(UI.intro){const nt=NTc();const nc=(S.night===1?(S.mode==='easy'?'まずは1件ずつ。アラートが鳴ったら開いて「調べる」から。':'時間は止まりません。人手の割り振りが勝負です。'):nt.d)+(S.pen?' 今夜は作業で人手が1人少ない。':'');
+  return `<div class="veil pz"><div class="pzb"><p class="lead">22:00 当番開始 · ${stars(nt.risk)}</p><h2>第${S.night}夜 ${nt.n}</h2><p>${nc}</p>${combos().length?`<p class="note">効いているコンボ：${combos().map(c=>COMBO[c].n).join('、')}</p>`:''}<p class="note">当番 ${S.busy.length}人 · 電話 ${S.phones}回 · カード ${S.cards.length}枚</p><button class="btn pri big" data-a="go">当番に入る</button></div></div>`}
+ if(UI.paused)return `<div class="veil pz"><div class="pzb"><h2>一時停止中</h2><p class="note">${clock(S.t)} · エラーバジェット ${Math.round(S.budget)}</p><button class="btn pri big" data-a="go">再開</button></div></div>`;
+ return ''}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app'),layer=document.getElementById('layer');
+const $=id=>document.getElementById(id);
+function render(){let h;
+ if(!S||S.phase==='title')h=viewTitle();else if(S.phase==='night')h=viewNight();else if(S.phase==='dawn')h=viewDawn();else if(S.phase==='reward')h=viewReward();else if(S.phase==='map')h=viewMap();else if(S.phase==='event')h=viewEvent();else if(S.phase==='over')h=viewEnd(false);else h=viewEnd(true);
+ app.innerHTML=h;UI.dirty={};renderLayer();if(S&&S.phase==='map'&&UI.lastPhase!=='map'){const e=app.querySelector('.mn.can');if(e&&e.scrollIntoView)setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),80)}UI.lastPhase=S&&S.phase;if(S&&S.phase==='night')paint(true);saveRun()}
+function renderLayer(){const sh=layer.querySelector('.sheet'),st=sh?sh.scrollTop:0,was=sh&&sh.dataset.u;
+ layer.innerHTML=(S&&S.phase==='night'&&UI.open?viewSheet():'')+viewModal()+viewOver();
+ const n=layer.querySelector('.sheet');if(n){n.dataset.u=UI.open;if(was==String(UI.open))n.scrollTop=st}}
+function setT(sel,tx){const e=typeof sel==='string'?app.querySelector(sel)||layer.querySelector(sel):sel;if(e&&e.textContent!==tx)e.textContent=tx}
+function paint(full){if(!S||S.phase!=='night'||!$('clk'))return;const D=UI.dirty;UI.dirty={};
+ const pctb=Math.max(0,S.budget/S.maxb*100),col=pctb>50?'var(--ok)':pctb>25?'var(--warn)':'var(--crit)';
+ setT($('clk'),clock(S.t));setT($('bud'),`${Math.max(0,Math.ceil(S.budget))} / ${S.maxb}`);const bar=$('bar');bar.style.width=pctb+'%';bar.style.background=col;
+ const r=S.inc.reduce((a,i)=>a+dmgOf(i),0);setT($('rate'),r?`−${r}/時`:'');
+ const f=factor();setT($('ff'),UI.paused?'':f>=3?'▶▶ 早送り':UI.open&&f<1?'ゆっくり':'');
+ app.querySelectorAll('[data-spd]').forEach(b=>b.classList.toggle('on',UI.paused?b.dataset.spd==='0':+b.dataset.spd===UI.spd));
+ if(full||D.al)$('als').innerHTML=alertsHtml();
+ else for(const i of live()){setT(app.querySelector(`[data-cd="${i.u}"]`),whenText(i));const s=app.querySelector(`[data-spk="${i.u}"]`);if(s)s.innerHTML=chart(i,false);
+  const j=jobOf(i),jp=app.querySelector(`[data-jp="${i.u}"]`);if(j&&jp)jp.style.width=pct(j.p)+'%';const card=app.querySelector(`[data-alu="${i.u}"]`);if(card)card.classList.toggle('urg',urgent(i))}
+ if(full||D.map){const m=$('map');if(m)m.innerHTML=mapSvg((UI.mw||800)<620?'t':'w')}
+ $('ov').innerHTML=ovHtml();
+ if(full||D.chat){const c=$('chat');c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight}
+ if(full||D.staff||D.hud)$('staff').innerHTML=staffHtml();
+ else S.busy.forEach((b,k)=>{const e=app.querySelector(`[data-sp2="${k}"]`);if(e&&b)e.style.width=pct((S.t-b.start)/(b.end-b.start))+'%'});
+ if(full||D.ping)$('ping').innerHTML=pingHtml();else{const p=pending()[0],e=app.querySelector('[data-pc]');if(p&&e){setT(e,`あと${mins(p.due-S.t)}`);e.classList.toggle('hot',p.due-S.t<=8)}}
+ const ct=coachText();const co=$('coach');co.innerHTML=ct&&!pending().length?`<i>!</i><span>${ct}</span>`:'';
+ if(UI.open){if(D.sheet||!layer.querySelector('.sheet'))renderLayer();else{const i=find(UI.open);if(i){setT($('sclk'),clock(S.t));setT($('sbud'),String(Math.max(0,Math.ceil(S.budget))));setT(layer.querySelector(`[data-cd="${i.u}"]`),whenText(i));
+  const sc=$('sch');if(sc)sc.innerHTML=chart(i,true);setT($('scur'),fmt(val(i,S.t),T[i.t].m));const j=jobOf(i);if(j){setT($('sjl'),`あと${mins(j.left)}`);const p=$('sjp');if(p)p.style.width=pct(j.p)+'%'}}}}}
+function toast(m,c){const t=document.getElementById('toast');if(!t)return;t.innerHTML=`<div class="toast ${c||''}">${m}</div>`;clearTimeout(UI.tw);UI.tw=setTimeout(()=>t.innerHTML='',2600)}
+
+/* ---------- clock ---------- */
+
+/* ---------- mini tasks while waiting ---------- */
+const LOGL={
+spike:'WARN  nginx upstream slow  rps=5800 (usual 1200)',
+webdown:'ERROR lb: all backends unhealthy  web-01..04 health check failed',
+disk:'WARN  disk /var/log 92% used  app.log 38GB, never rotated',
+diskfull:'ERROR write failed: No space left on device  /var/log/app.log',
+deploy:'ERROR v2.13.3 NullPointerException at CartService.apply  (released 5 min ago)',
+leak:'WARN  heap used 88% → 91% → 94%  rising since 3 days ago',
+oom:'ERROR kernel: Out of memory: Killed process 4121 (java)',
+slowq:'WARN  slow query 4.2s  SELECT * FROM orders WHERE user_id=?  full scan',
+connmax:'ERROR db: too many clients already  (max_connections=100)',
+cert:'ERROR TLS handshake failed: certificate has expired',
+dns:'WARN  dns: shop A record changed 22:41  → 203.0.113.99 (expected 198.51.100.10)',
+bot:'WARN  POST /login 401  9,400/min from same IP, same User-Agent',
+extapi:'ERROR payment-gw: timeout after 30s  POST /v1/charges',
+cache:'WARN  cache hit ratio 92% → 3%  redis restarted 23:10',
+batch:'WARN  batch daily-agg started pid=812  (already running pid=640)',
+noise:'INFO  alert CPU>70% fired 214 times in 1h  all auto-resolved',
+link:'WARN  route via ISP-A: packet loss 18%  osaka edge'};
+const NOISE=['INFO  GET /healthz 200 2ms','INFO  cron backup-users finished in 41s','INFO  user 1832 logged in','DEBUG cache set key=top:ranking ttl=300','INFO  GET /static/app.css 304','WARN  deprecated param "sort" used by app v3.1','INFO  worker-3 heartbeat ok','INFO  mail queue: 12 sent, 0 failed','INFO  autoscaler: no change (cpu 41%)','WARN  image resize took 1.2s thumb_8812.jpg','INFO  ntp sync ok offset 0.002s','INFO  GET /api/items?page=2 200 38ms'];
+const STEPS={
+spike:['オートスケールの上限を確認する','Webサーバーを4台→8台に増やす','p95が下がったか確かめる'],
+webdown:['新しいWebサーバーを4台足す','古い4台を1台ずつ再起動する','ロードバランサーで全台が緑か確かめる'],
+disk:['どのログが大きいか調べる','古いログを圧縮・削除する','ローテーションを設定する'],
+diskfull:['古いログを消して空きを作る','アプリを再起動する','ローテーションを設定する'],
+deploy:['直前のリリース内容を確かめる','前の版 v2.13.2 に切り替える','エラー率が下がったか確かめる'],
+leak:['3日前の変更を特定する','その変更をロールバックする','メモリの傾きが平らか確かめる'],
+oom:['リークのない版にロールバックする','アプリを再起動する','メモリが安定したか確かめる'],
+slowq:['遅いSQLを特定する','orders.user_id にインデックスを足す','DBのCPUが下がったか確かめる'],
+connmax:['遅いクエリを見つけて直す','詰まった接続を切る','接続数が下がったか確かめる'],
+cert:['新しい証明書を発行してもらう','ロードバランサーに入れて再読込する','外形監視が緑か確かめる'],
+dns:['正しいIPアドレスを確かめる','DNSレコードを正しいIPに戻す','つながるようになったか確かめる'],
+bot:['攻撃元のIPとパターンを洗い出す','WAFでブロックする','ログイン失敗が減ったか確かめる'],
+extapi:['失敗が決済会社側か確かめる','サーキットブレーカーで切り離す','画面が固まらないか確かめる'],
+cache:['入口を少し絞る','人気ページからキャッシュを温める','ヒット率が戻ったら絞りを外す'],
+batch:['重複して動いている方を見つける','重複した方を止める','重複起動防止を入れる'],
+noise:['過去1時間の鳴り方を見る','閾値を85%・5分継続に変える','本当に高い時だけ鳴るか確かめる'],
+link:['どの経路でロスが出ているか調べる','ISP-B 経由に切り替える','西日本の表示速度を確かめる']};
+let MG_OK=.65;const MG_PEN=()=>S.mode==='easy'?3:5;
+function mgMake(i,kind,k,d){if(d<3)return null;
+ if(kind==='inv'){const pool=shuffle(NOISE.slice()).slice(0,3),ln=shuffle([LOGL[i.t],...pool]);return {kind,lines:ln,ans:ln.indexOf(LOGL[i.t]),res:null}}
+ const o=T[i.t].o[k];const st=o.k==='fix'&&STEPS[i.t]?STEPS[i.t]:['いまの数値をメモする',o.t.replace(/（.*?）/g,''),'グラフで効き目を確かめる'];
+ let ord;do{ord=shuffle([0,1,2])}while(ord.join()==='0,1,2');return {kind,steps:st,ord,got:[],res:null}}
+function mgPick(u,x){const i=find(u);if(!i||!i.work||i.work.kind==='phone')return;const b=S.busy[i.work.s];if(!b||!b.mg||b.mg.res)return;const g=b.mg;
+ let ok=null;if(g.kind==='inv')ok=x===g.ans;else{const want=g.got.length;if(g.ord[x]===want){g.got.push(x);if(g.got.length===3)ok=true}else ok=false}
+ if(ok===null){dirty('sheet');return}
+ const left=b.end-S.t;
+ if(ok){const nl=Math.max(1,Math.ceil(left*MG_OK));g.cut=left-nl;b.end=S.t+nl;g.res='ok';S.stats.mg=(S.stats.mg||0)+1;beep(988,.08,.06);addLog(`${g.kind==='inv'?'ログ読み':'手順'}が当たり、${g.cut}分短縮`,'g')}
+ else{const p=MG_PEN();b.end+=p;g.cut=-p;g.res='ng';beep(220,.12,.05)}
+ dirty('sheet','staff','al','coach')}
+function mgHtml(i){const w=i.work;if(!w||w.kind==='phone')return '';const b=S.busy[w.s];if(!b||!b.mg)return '';const g=b.mg,d=T[i.t];
+ if(g.kind==='inv'){
+  if(!g.res)return `<div class="mg"><h4>待ち時間に：「${d.n}」の原因が出ていそうなログを1行タップ</h4><div class="lgs">${g.lines.map((l,x)=>`<button class="lg" data-mg="${x}" data-u="${i.u}">${l}</button>`).join('')}</div><p class="note">当たれば調査が早く終わり、外れると${MG_PEN()}分延びます。</p></div>`;
+  return `<div class="mg"><div class="mgr ${g.res}">${g.res==='ok'?`当たり！ この行が手がかりです。調査が${g.cut}分早く終わります。`:`外れ。手がかりはこの行でした。調査が${-g.cut}分延びます。`}</div><div class="lgs"><span class="lg ans">${g.lines[g.ans]}</span></div></div>`}
+ const st=g.steps;
+ if(!g.res)return `<div class="mg"><h4>待ち時間に：作業の手順を、正しい順にタップ</h4><div class="sts">${g.ord.map((t,x)=>{const n=g.got.indexOf(x);return `<button class="stp${n>=0?' on':''}" data-mg="${x}" data-u="${i.u}"${n>=0?' disabled':''}><i>${n>=0?n+1:''}</i>${st[t]}</button>`}).join('')}</div><p class="note">全部合えば残りの作業が3分の1ほど縮み、間違えると${MG_PEN()}分延びます。</p></div>`;
+ return `<div class="mg"><div class="mgr ${g.res}">${g.res==='ok'?`正解！ 段取りがいいので${g.cut}分早く終わります。`:`順番が違いました。${-g.cut}分延びます。正しい順は：`}</div><ol class="stl">${st.map(t=>`<li>${t}</li>`).join('')}</ol></div>`}
+function mgWait(){return S.busy.some(b=>b&&b.mg&&!b.mg.res)}
+function ffw(){const L=live();if(!L.length||pending().length)return false;const free=S.busy.some(b=>!b);
+ return !L.some(i=>i.st!=='res'&&!i.work&&!autoAt(i)&&(free||(S.phones>0&&i.st==='act')))}
+
+function factor(){if(!S)return 0;let f=UI.spd;const calm=!live().length&&!S.busy.some(b=>b);
+ if(UI.open)f*=S.mode==='easy'?.35:.6;else if(calm)f=Math.max(f,3);else if(ffw())f=Math.max(f,4);return f}
+function loop(){const now=Date.now();const dt=Math.min(250,now-(UI.last||now));UI.last=now;
+ if(!S||S.phase!=='night'||UI.paused||UI.intro||UI.modal)return;
+ UI.acc+=dt*factor();const ms=S.mode==='easy'?600:500;let n=0;
+ while(UI.acc>=ms&&n<6){UI.acc-=ms;n++;if(!stepMin()){UI.open=null;UI.res=null;UI.acc=0;render();scrollTo(0,0);return}}
+ if(n){paint();if(S.t%10===0)saveRun()}}
+setInterval(loop,100);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.phase==='night'&&!UI.intro){UI.paused=true;saveRun();renderLayer();paint()}});
+
+const ro=new ResizeObserver(()=>{const m=document.getElementById('map');if(!m)return;const w=m.clientWidth;const was=(UI.mw||800)<620;UI.mw=w;if((w<620)!==was)m.innerHTML=mapSvg(w<620?'t':'w')});
+ro.observe(app);
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-open],[data-node],[data-inv],[data-fix],[data-phone],[data-term],[data-card],[data-ev],[data-tab],[data-ans],[data-spd],[data-mnode],[data-mg]');if(!t)return;
+ const ds=t.dataset;unlockAudio();
+ if(ds.a==='close'||ds.a==='mclose'){if(t.classList.contains('veil')&&e.target!==t)return;if(ds.a==='close'){UI.open=null;UI.res=null;UI.term=null;renderLayer();dirty('al');paint()}else{UI.modal=null;renderLayer()}return}
+ if(t.disabled)return;
+ if(ds.a==='start'){S=newRun(ds.m);S.phase='map';UI.sel=null;UI.open=null;UI.modal=null;UI.paused=false;UI.acc=0;render();scrollTo(0,0);return}
+ if(ds.mnode!==undefined){UI.sel=+ds.mnode;render();return}
+ if(ds.a==='enter'){if(UI.sel==null)return;chooseNode(UI.sel);UI.sel=null;UI.intro=true;UI.acc=0;render();scrollTo(0,0);return}
+ if(ds.a==='resume'){const r=loadRun();if(r){S=r;if(S.phase==='title')S.phase='night';if(S.phase==='night')UI.paused=true}render();return}
+ if(ds.a==='go'){UI.intro=false;UI.paused=false;UI.last=Date.now();renderLayer();paint();return}
+ if(ds.a==='title'){S=null;render();scrollTo(0,0);return}
+ if(ds.a==='snd'){UI.sound=!UI.sound;setT($('snd'),UI.sound?'音 あり':'音 なし');try{localStorage.setItem('irl-snd',UI.sound?'1':'0')}catch(x){}return}
+ if(ds.a==='codex'){UI.modal='codex';renderLayer();return}
+ if(ds.a==='deck'){UI.modal='deck';renderLayer();return}
+ if(ds.a==='next'){afterDawn();render();scrollTo(0,0);return}
+ if(ds.spd!==undefined){if(ds.spd==='0'){UI.paused=true;saveRun()}else{UI.spd=+ds.spd;UI.paused=false}renderLayer();paint();return}
+ if(ds.tab){UI.tab=ds.tab;renderLayer();return}
+ if(ds.ans){answer(+ds.ans);paint();return}
+ if(ds.open){UI.open=+ds.open;UI.res=null;UI.term=null;renderLayer();paint();return}
+ if(ds.node){const xs=live().filter(i=>T[i.t].node===ds.node);if(xs.length){UI.open=xs[0].u;UI.res=null;renderLayer();paint()}else toast(`${NODES[ds.node]}は正常です`,'g');return}
+ if(ds.mg!==undefined&&ds.u){mgPick(+ds.u,+ds.mg);renderLayer();paint();return}
+ if(ds.inv){assign(+ds.inv,'inv');renderLayer();paint();return}
+ if(ds.fix!==undefined&&ds.u){assign(+ds.u,'fix',+ds.fix);renderLayer();paint();return}
+ if(ds.phone){phone(+ds.phone);renderLayer();paint();return}
+ if(ds.term){UI.term=UI.term===ds.term?null:ds.term;renderLayer();return}
+ if(ds.card){takeCard(ds.card);render();if(S.phase==='map')scrollTo(0,0);return}
+ if(ds.ev){const e=EV.find(x=>x.id===S.ev);e[ds.ev].f(S);if(S.budget<=0){S.budget=0;gameOver()}else makeOffer();render();scrollTo(0,0);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.open||UI.modal)){UI.open=null;UI.modal=null;renderLayer();paint()}if(e.key===' '&&S&&S.phase==='night'&&!UI.intro&&!e.target.closest('button')){e.preventDefault();UI.paused=!UI.paused;renderLayer();paint()}});
+try{UI.sound=localStorage.getItem('irl-snd')!=='0'}catch(e){}
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.phase){S=d;if(S.phase==='night')UI.paused=true}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+window.__irl={setMG(v){MG_OK=v},mgPick,mgMake,ffw,factor,LOGL,STEPS,NT,COMBO,combo,combos,reachable,chooseNode,takeCard,autoAt,genMap,setDM(a,b){DME=a;DMN=b},get S(){return S},set S(v){S=v},UI,T,C,EV,newRun,startNight,stepMin,assign,phone,answer,afterDawn,makeOffer,addCard,nextNight,render,paint,renderLayer,dmgOf,live,find,pending,dur,isAuto,hints};
+}
+</script>
+</body>
+</html>
