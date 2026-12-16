@@ -994,7 +994,7 @@ function paint(full){if(!S||S.phase!=='night'||!$('clk'))return;const D=UI.dirty
  const pctb=Math.max(0,S.budget/S.maxb*100),col=pctb>50?'var(--ok)':pctb>25?'var(--warn)':'var(--crit)';
  setT($('clk'),clock(S.t));setT($('bud'),`${Math.max(0,Math.ceil(S.budget))} / ${S.maxb}`);const bar=$('bar');bar.style.width=pctb+'%';bar.style.background=col;
  const r=S.inc.reduce((a,i)=>a+dmgOf(i),0);setT($('rate'),r?`−${r}/時`:'');
- const f=factor();setT($('ff'),UI.paused?'':f>=3?'▶▶ 早送り':UI.open&&f<1?'ゆっくり':'');
+ const f=factor();setT($('ff'),UI.paused||UI.intro||UI.modal?'':f>=3?'▶▶ 早送り':UI.open&&f<1?'ゆっくり':'');
  app.querySelectorAll('[data-spd]').forEach(b=>b.classList.toggle('on',UI.paused?b.dataset.spd==='0':+b.dataset.spd===UI.spd));
  if(full||D.al)$('als').innerHTML=alertsHtml();
  else for(const i of live()){setT(app.querySelector(`[data-cd="${i.u}"]`),whenText(i));const s=app.querySelector(`[data-spk="${i.u}"]`);if(s)s.innerHTML=chart(i,false);
@@ -1064,7 +1064,7 @@ function mgPick(u,x){const i=find(u);if(!i||!i.work||i.work.kind==='phone')retur
  dirty('sheet','staff','al','coach')}
 function mgHtml(i){const w=i.work;if(!w||w.kind==='phone')return '';const b=S.busy[w.s];if(!b||!b.mg)return '';const g=b.mg,d=T[i.t];
  if(g.kind==='inv'){
-  if(!g.res)return `<div class="mg"><h4>待ち時間に：「${d.n}」の原因が出ていそうなログを1行タップ</h4><div class="lgs">${g.lines.map((l,x)=>`<button class="lg" data-mg="${x}" data-u="${i.u}">${l}</button>`).join('')}</div><p class="note">当たれば調査が早く終わり、外れると${MG_PEN()}分延びます。</p></div>`;
+  if(!g.res)return `<div class="mg"><h4>待ち時間に：「${d.al}」の原因が出ていそうなログを1行タップ</h4><div class="lgs">${g.lines.map((l,x)=>`<button class="lg" data-mg="${x}" data-u="${i.u}">${l}</button>`).join('')}</div><p class="note">当たれば調査が早く終わり、外れると${MG_PEN()}分延びます。</p></div>`;
   return `<div class="mg"><div class="mgr ${g.res}">${g.res==='ok'?`当たり！ この行が手がかりです。調査が${g.cut}分早く終わります。`:`外れ。手がかりはこの行でした。調査が${-g.cut}分延びます。`}</div><div class="lgs"><span class="lg ans">${g.lines[g.ans]}</span></div></div>`}
  const st=g.steps;
  if(!g.res)return `<div class="mg"><h4>待ち時間に：作業の手順を、正しい順にタップ</h4><div class="sts">${g.ord.map((t,x)=>{const n=g.got.indexOf(x);return `<button class="stp${n>=0?' on':''}" data-mg="${x}" data-u="${i.u}"${n>=0?' disabled':''}><i>${n>=0?n+1:''}</i>${st[t]}</button>`}).join('')}</div><p class="note">全部合えば残りの作業が3分の1ほど縮み、間違えると${MG_PEN()}分延びます。</p></div>`;
