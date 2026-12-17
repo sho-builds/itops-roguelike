@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>障害ローグライク</title>
-<meta name="claude:search" content="IT運用の夜間当番になって、分かれ道のマップで次の夜を選びながら7夜を乗り切るリアルタイムのローグライクゲーム。静かな夜、保守作業の夜、リリースの夜、台風の夜、キャンペーンの夜など危険度の違う夜を選び、荒れる夜ほどレアカードが手に入る。監視・冗長化・自動化のカードを組み合わせると、オブザーバビリティや自己修復、自動ロールバックなどのコンボが成立して障害が自然に片づく。止まらない時計、調査中は怪しいログを選び、対処中は手順を並べる待ち時間のミニ作業、手が空かないときの自動早送り、Slack風の催促チャット、限られた当番の割り振り。障害対応やSREの用語を遊びながら覚えられるiPad向けのゲーム。角ばったパネルと光るHUD、夜の開始バナー、連鎖や裏目で揺れる画面、星と床のグリッドとサーバーラックが流れる奥行きのある背景、S〜Dのランクが出る結果画面、ダークとライトの表示切り替えと軽量モードの設定つき。カード・障害・サーバーは描き込んだイラスト、ルートマップは部屋と通路の建物の絵。連鎖や解決では光の粒と文字が弾ける（軽量モードでは控えめ）。">
+<meta name="claude:search" content="IT運用の夜間当番になって、分かれ道のマップで次の夜を選びながら7夜を乗り切るリアルタイムのローグライクゲーム。静かな夜、保守作業の夜、リリースの夜、台風の夜、キャンペーンの夜など危険度の違う夜を選び、荒れる夜ほどレアカードが手に入る。監視・冗長化・自動化のカードを組み合わせると、オブザーバビリティや自己修復、自動ロールバックなどのコンボが成立して障害が自然に片づく。止まらない時計、調査中は怪しいログを選び、対処中は手順を並べる待ち時間のミニ作業、手が空かないときの自動早送り、Slack風の催促チャット、限られた当番の割り振り。障害は37種類（設定ミス、セッション切れ、キューの詰まり、時計のずれ、外部APIの429、デッドロック、CDNの誤配信、APIキー切れ、inode枯渇、SPF、DDoS、中間証明書、注文番号の上限など）で、同じ夜に同じ障害が続きにくく、ログの言い回しも毎回変わる。障害対応やSREの用語を遊びながら覚えられるiPad向けのゲーム。角ばったパネルと光るHUD、夜の開始バナー、連鎖や裏目で揺れる画面、星と床のグリッドとサーバーラックが流れる奥行きのある背景、S〜Dのランクが出る結果画面、ダークとライトの表示切り替えと軽量モードの設定つき。カード・障害・サーバーは描き込んだイラスト、ルートマップは部屋と通路の建物の絵。連鎖や解決では光の粒と文字が弾ける（軽量モードでは控えめ）。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -557,6 +557,7 @@ body.lowb #bg::before{opacity:1;animation:lowb 1.8s ease-in-out infinite}
 @keyframes smk{0%{opacity:0;transform:translate(0,10px) scale(.6)}25%{opacity:.55}100%{opacity:0;transform:translate(14px,-46px) scale(1.6)}}
 .iart .spk{animation:led .35s steps(2,jump-none) infinite}
 .iart .shd{animation:pul 2.4s ease-in-out infinite}
+.iart .prp{animation:prf 3.2s ease-in-out infinite;transform-origin:110px 62px}@keyframes prf{50%{transform:translateY(-3px)}}.cxh{display:flex;align-items:center;gap:8px}.cxh svg{width:30px;height:30px;flex:none;padding:3px;border-radius:8px;background:#0e1a30}
 .iart .q{font:900 34px var(--num);fill:#ffd27a;filter:url(#f-bloom)}
 .iart .ok{filter:url(#f-bloom)}
 /* service map badges */
@@ -599,7 +600,7 @@ body.lowb #bg::before{opacity:1;animation:lowb 1.8s ease-in-out infinite}
 </style>
 </head>
 <body>
-<svg id="spr" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<svg id="spr" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><symbol id="pr-wave" viewBox="0 0 48 48"><path d="M6 41h36" stroke="#33c6ff" stroke-width="2"/><g fill="#ff8a5b"><circle cx="12" cy="29" r="4"/><circle cx="22" cy="24" r="4"/><circle cx="32" cy="20" r="4"/></g><g fill="#ffb08f"><path d="M6 41c0-5 3-8 6-8s6 3 6 8z"/><path d="M16 41c0-7 3-11 6-11s6 4 6 11z"/><path d="M26 41c0-9 3-14 6-14s6 5 6 14z"/></g><path d="M36 12l6-6 6 6M42 6v14" stroke="#ff4d6a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="pr-flame" viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-7 4-10 6-15 1 5 3 7 5 7-1-7 0-12 2-17z" fill="#ff4d6a"/><path d="M24 22c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-6 4-9 1 3 2 4 3 4z" fill="#ffd36b"/></symbol><symbol id="pr-logs" viewBox="0 0 48 48"><g stroke="#8fa6c8" stroke-width="1.5"><rect x="12" y="5" width="26" height="32" rx="2" fill="#cfd8e8" transform="rotate(8 25 21)"/><rect x="8" y="8" width="26" height="32" rx="2" fill="#e9eef7"/></g><path d="M13 16h16M13 22h16M13 28h12M13 34h14" stroke="#5b6f92" stroke-width="2"/><rect x="25" y="31" width="20" height="12" rx="3" fill="#ffb21f"/><text x="35" y="40.5" font-size="8" fill="#1a1205" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">92%</text></symbol><symbol id="pr-full" viewBox="0 0 48 48"><path d="M8 12v24c0 3.3 7.2 6 16 6s16-2.7 16-6V12" fill="url(#g-metal)" stroke="#8fa6c8" stroke-width="1.5"/><ellipse cx="24" cy="12" rx="16" ry="6" fill="#ff4d6a"/><path d="M13 10c1-6 6-7 6-2M30 9c1-5 6-5 5 0" stroke="#ff4d6a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="24" y="33" font-size="10" fill="#ff7a8f" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">100%</text></symbol><symbol id="pr-box" viewBox="0 0 48 48"><path d="M24 6l16 8v18l-16 8-16-8V14z" fill="#c68a3c" stroke="#8a5a1c" stroke-width="1.5"/><path d="M8 14l16-8 16 8-16 8z" fill="#e0a95a"/><path d="M8 14l16 8 16-8M24 22v18" stroke="#8a5a1c" stroke-width="1.5" fill="none"/><circle cx="37" cy="36" r="9" fill="#ff4d6a"/><path d="M37 31v6M37 40.5v.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></symbol><symbol id="pr-drip" viewBox="0 0 48 48"><rect x="6" y="16" width="26" height="22" rx="2" fill="#1d3a2e" stroke="#2ed68a" stroke-width="2"/><path d="M11 12v4M17 12v4M23 12v4M11 38v4M17 38v4M23 38v4" stroke="#2ed68a" stroke-width="2"/><path d="M38 8c4 6 7 10 7 14a7 7 0 0 1-14 0c0-4 3-8 7-14z" fill="#5b9dff"/><path d="M35 21a3 3 0 0 0 3 3" stroke="#cfe0ff" stroke-width="1.6" fill="none"/></symbol><symbol id="pr-chipx" viewBox="0 0 48 48"><rect x="9" y="12" width="30" height="24" rx="2" fill="#3a1520" stroke="#ff4d6a" stroke-width="2"/><path d="M14 7v5M21 7v5M28 7v5M35 7v5M14 36v5M21 36v5M28 36v5M35 36v5" stroke="#ff4d6a" stroke-width="2"/><path d="M18 18l12 12M30 18l-12 12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></symbol><symbol id="pr-snail" viewBox="0 0 48 48"><path d="M3 39h34c4 0 7-3 7-7l-4-2-4 4H8z" fill="#ffb08f"/><path d="M42 29v-9M37 30v-8" stroke="#ffb08f" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="19" r="2" fill="#ffb08f"/><circle cx="37" cy="21" r="2" fill="#ffb08f"/><circle cx="20" cy="26" r="12" fill="url(#g-gold)" stroke="#8a5a1c" stroke-width="1.5"/><path d="M20 26a3 3 0 1 1 3-3 7 7 0 0 1-7 7 9 9 0 0 1-3-12" stroke="#8a5a1c" stroke-width="2" fill="none" stroke-linecap="round"/></symbol><symbol id="pr-plug" viewBox="0 0 48 48"><path d="M18 5v10M30 5v10" stroke="#cfd8e8" stroke-width="3.4" stroke-linecap="round"/><rect x="12" y="14" width="24" height="15" rx="3" fill="url(#g-metal)" stroke="#8fa6c8"/><path d="M24 29v6c0 5 4 7 10 7h9" stroke="#33c6ff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="11" cy="39" r="7" fill="#ff4d6a"/><path d="M8 39h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="pr-certx" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="26" rx="2" fill="#f3f6fb" stroke="#8fa6c8" stroke-width="1.5"/><path d="M11 15h20M11 21h16M11 27h12" stroke="#5b6f92" stroke-width="2"/><circle cx="34" cy="30" r="7" fill="url(#g-gold)"/><path d="M30 35l-2 9 6-3 6 3-2-9" fill="#ff4d6a"/></symbol><symbol id="pr-sign" viewBox="0 0 48 48"><path d="M23 8v36" stroke="#a07a48" stroke-width="3.5" stroke-linecap="round"/><path d="M8 10h26l6 5-6 5H8z" fill="#33c6ff"/><path d="M40 22H14l-6 5 6 5h26z" fill="#ffb21f"/><path d="M13 15h14M19 27h14" stroke="#0a1222" stroke-width="2"/></symbol><symbol id="pr-robot" viewBox="0 0 48 48"><path d="M24 4v6" stroke="#8fa6c8" stroke-width="2"/><circle cx="24" cy="4" r="2.5" fill="#ff4d6a"/><rect x="9" y="10" width="30" height="22" rx="6" fill="#8fa6c8" stroke="#cfd8e8" stroke-width="1.5"/><rect x="13" y="15" width="22" height="10" rx="4" fill="#0a1222"/><circle cx="19" cy="20" r="2.6" fill="#ff4d6a"/><circle cx="29" cy="20" r="2.6" fill="#ff4d6a"/><rect x="14" y="35" width="20" height="9" rx="2" fill="#5b6f92"/><path d="M6 19v7M42 19v7" stroke="#8fa6c8" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="pr-card" viewBox="0 0 48 48"><rect x="3" y="11" width="40" height="26" rx="4" fill="#5b9dff"/><rect x="3" y="17" width="40" height="5" fill="#1d2f57"/><rect x="8" y="27" width="12" height="5" rx="1" fill="url(#g-gold)"/><circle cx="38" cy="37" r="8" fill="#ff4d6a"/><path d="M35 34l6 6M41 34l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="pr-snow" viewBox="0 0 48 48"><g stroke="#a9e4ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19"/><path d="M19 8l5 5 5-5M19 40l5-5 5 5"/></g><circle cx="24" cy="24" r="4" fill="#e9f8ff"/></symbol><symbol id="pr-cal" viewBox="0 0 48 48"><rect x="5" y="9" width="30" height="28" rx="3" fill="#e9eef7" stroke="#8fa6c8" stroke-width="1.5"/><rect x="5" y="9" width="30" height="8" rx="3" fill="#ff4d6a"/><rect x="13" y="16" width="30" height="28" rx="3" fill="#f6f8fc" stroke="#8fa6c8" stroke-width="1.5"/><rect x="13" y="16" width="30" height="8" rx="3" fill="#ff8a5b"/><g fill="#5b6f92"><rect x="18" y="29" width="5" height="4"/><rect x="26" y="29" width="5" height="4"/><rect x="34" y="29" width="5" height="4"/><rect x="18" y="36" width="5" height="4"/></g><text x="28" y="22.5" font-size="6.5" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">×2</text></symbol><symbol id="pr-bell" viewBox="0 0 48 48"><path d="M24 6c-8 0-12 6-12 14v8l-4 6h32l-4-6v-8c0-8-4-14-12-14z" fill="url(#g-gold)" stroke="#8a5a1c" stroke-width="1.5"/><circle cx="24" cy="38" r="4" fill="#8a5a1c"/><path d="M6 15c0-4 2-7 4-9M42 15c0-4-2-7-4-9M3 23c0-3 0-5 1-7M45 23c0-3 0-5-1-7" stroke="#ffb21f" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol><symbol id="pr-cable" viewBox="0 0 48 48"><path d="M2 30c6 0 8-6 14-6h4" stroke="#33c6ff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M46 18c-6 0-8 6-14 6h-4" stroke="#33c6ff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="17" y="20" width="5" height="8" rx="1" fill="#cfd8e8"/><rect x="26" y="20" width="5" height="8" rx="1" fill="#cfd8e8"/><path d="M24 7v6M17 10l3 4M31 10l-3 4M24 35v6M18 38l3-4M30 38l-3-4" stroke="#ffd36b" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="pr-cfg" viewBox="0 0 48 48"><path d="M9 4h20l8 8v32H9z" fill="#e9eef7" stroke="#8fa6c8" stroke-width="1.5"/><path d="M29 4v8h8" fill="#cfd8e8" stroke="#8fa6c8" stroke-width="1.5"/><path d="M14 17h16M14 23h10" stroke="#5b6f92" stroke-width="2"/><text x="13" y="33" font-size="7.5" font-family="ui-monospace,monospace" font-weight="700" fill="#ff4d6a">port:</text><circle cx="36" cy="37" r="8" fill="#ff4d6a"/><path d="M33 34l6 6M39 34l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="pr-cookie" viewBox="0 0 48 48"><path d="M24 5a19 19 0 1 0 19 19 6 6 0 0 1-7-6 6 6 0 0 1-6-7 6 6 0 0 1-6-6z" fill="#d9a05b" stroke="#8a5a1c" stroke-width="1.5"/><g fill="#5a3410"><circle cx="15" cy="19" r="2.5"/><circle cx="24" cy="30" r="2.5"/><circle cx="13" cy="32" r="2"/><circle cx="30" cy="22" r="2"/><circle cx="33" cy="35" r="2.5"/></g><path d="M38 6l6 6M44 6l-6 6" stroke="#ff4d6a" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="pr-queue" viewBox="0 0 48 48"><path d="M3 35h42" stroke="#5b6f92" stroke-width="2"/><g stroke="#8a5a1c" stroke-width="1.2"><rect x="3" y="23" width="10" height="11" rx="1.5" fill="#e0a95a"/><rect x="14" y="23" width="10" height="11" rx="1.5" fill="#e0a95a"/><rect x="3" y="11" width="10" height="11" rx="1.5" fill="#e0a95a"/><rect x="14" y="11" width="10" height="11" rx="1.5" fill="#e0a95a"/><rect x="8" y="0" width="10" height="10" rx="1.5" fill="#e0a95a"/><rect x="26" y="23" width="10" height="11" rx="1.5" fill="#ff4d6a"/></g><path d="M38 29h7M41 25l4 4-4 4" stroke="#ff4d6a" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="24" y="46" font-size="7.5" fill="#ffb21f" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">48,000</text></symbol><symbol id="pr-clock" viewBox="0 0 48 48"><circle cx="22" cy="24" r="18" fill="#f3f6fb" stroke="#33c6ff" stroke-width="3"/><path d="M22 12v12l8 5" stroke="#0a1222" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="28" y="34" width="19" height="12" rx="3" fill="#ff4d6a"/><text x="37.5" y="43" font-size="8" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">+5分</text></symbol><symbol id="pr-r429" viewBox="0 0 48 48"><path d="M16 4h16l12 12v16L32 44H16L4 32V16z" fill="#ff4d6a" stroke="#fff" stroke-width="2"/><text x="24" y="29" font-size="13" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">429</text></symbol><symbol id="pr-hglass" viewBox="0 0 48 48"><path d="M12 4h24M12 44h24" stroke="#a07a48" stroke-width="3.4" stroke-linecap="round"/><path d="M14 6c0 10 8 12 8 18s-8 8-8 18h20c0-10-8-12-8-18s8-8 8-18z" fill="#cfe9ff" fill-opacity=".3" stroke="#a9c9ff" stroke-width="1.8"/><path d="M17 10h14c-1 5-5 8-7 10-2-2-6-5-7-10z" fill="url(#g-gold)"/><path d="M16 42c1-6 5-8 8-9 3 1 7 3 8 9z" fill="url(#g-gold)"/></symbol><symbol id="pr-archive" viewBox="0 0 48 48"><rect x="5" y="9" width="36" height="9" rx="2" fill="#a07a48"/><path d="M7 18h32v23H7z" fill="#c68a3c"/><rect x="17" y="23" width="12" height="4" rx="2" fill="#5a3410"/><circle cx="36" cy="37" r="8" fill="#ff4d6a"/><path d="M33 34l6 6M39 34l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="pr-dish" viewBox="0 0 48 48"><path d="M8 14a20 20 0 0 0 26 26z" fill="#8fa6c8" stroke="#cfd8e8" stroke-width="1.5"/><path d="M21 27l9-9" stroke="#cfd8e8" stroke-width="2"/><circle cx="31" cy="17" r="3" fill="#33c6ff"/><path d="M14 40l-4 6h16l-4-6" fill="#5b6f92"/><circle cx="38" cy="11" r="8" fill="#0a1222" stroke="#ff4d6a" stroke-width="3"/><path d="M33 16l10-10" stroke="#ff4d6a" stroke-width="3"/></symbol><symbol id="pr-copy" viewBox="0 0 48 48"><g stroke="#8fa6c8" stroke-width="1.2"><path d="M3 10v18c0 2 4 4 9 4s9-2 9-4V10" fill="url(#g-db)"/><ellipse cx="12" cy="10" rx="9" ry="4" fill="#7fd8ff"/></g><path d="M21 20h6" stroke="#33c6ff" stroke-width="2" stroke-dasharray="2 2"/><g stroke="#8fa6c8" stroke-width="1.2" opacity=".8"><path d="M26 17v18c0 2 4 4 9 4s9-2 9-4V17" fill="url(#g-db)"/><ellipse cx="35" cy="17" rx="9" ry="4" fill="#7fd8ff"/></g><circle cx="35" cy="34" r="8" fill="#ffb21f"/><path d="M35 30v4l3 2" stroke="#1a1205" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol><symbol id="pr-locks" viewBox="0 0 48 48"><path d="M8 19v-4a6 6 0 0 1 12 0v4" stroke="#cfd8e8" stroke-width="3" fill="none"/><rect x="5" y="19" width="18" height="14" rx="2" fill="url(#g-gold)"/><path d="M28 25v-4a6 6 0 0 1 12 0v4" stroke="#cfd8e8" stroke-width="3" fill="none"/><rect x="25" y="25" width="18" height="14" rx="2" fill="#ff4d6a"/><path d="M12 38c3 6 14 8 20 3M36 11c-3-5-12-6-16-2" stroke="#ffb21f" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M29 39l3 2 1-3M17 7l3 2-1 3" stroke="#ffb21f" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol><symbol id="pr-globe" viewBox="0 0 48 48"><circle cx="21" cy="23" r="17" fill="#1d3f6e" stroke="#33c6ff" stroke-width="2"/><path d="M4 23h34M21 6c-6 6-6 28 0 34M21 6c6 6 6 28 0 34M7 14h28M7 32h28" stroke="#33c6ff" stroke-width="1.5" fill="none"/><rect x="27" y="27" width="18" height="18" rx="3" fill="#e9eef7" stroke="#8fa6c8"/><circle cx="36" cy="34" r="3" fill="#5b6f92"/><path d="M31 43c1-3 3-4 5-4s4 1 5 4" fill="#5b6f92"/><circle cx="40" cy="8" r="6" fill="#ff4d6a"/><path d="M40 5v3.5M40 11v.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="pr-key" viewBox="0 0 48 48"><circle cx="13" cy="24" r="8.5" fill="none" stroke="#f0b733" stroke-width="5"/><path d="M21 24h22M35 24v7M41 24v5" stroke="#f0b733" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="10" r="7" fill="#ff4d6a"/><path d="M38 6v4l2.5 2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol><symbol id="pr-files" viewBox="0 0 48 48"><rect x="3.0" y="4.0" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="11.6" y="4.0" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="20.2" y="4.0" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="28.8" y="4.0" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="37.4" y="4.0" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="3.0" y="12.2" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="11.6" y="12.2" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="20.2" y="12.2" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="28.8" y="12.2" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="37.4" y="12.2" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="3.0" y="20.4" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="11.6" y="20.4" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="20.2" y="20.4" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="28.8" y="20.4" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="37.4" y="20.4" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="3.0" y="28.6" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="11.6" y="28.6" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="20.2" y="28.6" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="28.8" y="28.6" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="37.4" y="28.6" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="3.0" y="36.8" width="7" height="7" rx="1" fill="#e9eef7" stroke="#8fa6c8" stroke-width=".7"/><rect x="11.6" y="36.8" width="7" height="7" rx="1" fill="#ff4d6a" stroke="#8fa6c8" stroke-width=".7"/><rect x="20.2" y="36.8" width="7" height="7" rx="1" fill="#ff4d6a" stroke="#8fa6c8" stroke-width=".7"/><rect x="28.8" y="36.8" width="7" height="7" rx="1" fill="#ff4d6a" stroke="#8fa6c8" stroke-width=".7"/><rect x="37.4" y="36.8" width="7" height="7" rx="1" fill="#ff4d6a" stroke="#8fa6c8" stroke-width=".7"/></symbol><symbol id="pr-mail" viewBox="0 0 48 48"><rect x="3" y="11" width="34" height="24" rx="3" fill="#f3f6fb" stroke="#8fa6c8" stroke-width="1.5"/><path d="M3 13l17 12 17-12" stroke="#8fa6c8" stroke-width="1.5" fill="none"/><path d="M45 12c0 7-5 11-11 11" stroke="#ff4d6a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M37 19l-4 4 4 4" stroke="#ff4d6a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="36" cy="39" r="8" fill="#ff4d6a"/><path d="M33 36l6 6M39 36l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="pr-lock" viewBox="0 0 48 48"><rect x="3" y="7" width="32" height="26" rx="2" fill="#e9eef7" stroke="#8fa6c8" stroke-width="1.5"/><rect x="3" y="7" width="32" height="7" fill="#33c6ff" opacity=".6"/><path d="M3 14h32M3 21h32M3 28h32M14 7v26M25 7v26" stroke="#8fa6c8" stroke-width="1.2"/><path d="M30 30v-4a6 6 0 0 1 12 0v4" stroke="#cfd8e8" stroke-width="3" fill="none"/><rect x="27" y="30" width="18" height="14" rx="2" fill="url(#g-gold)"/><circle cx="36" cy="36" r="2" fill="#5a3410"/><path d="M36 37v3" stroke="#5a3410" stroke-width="2"/></symbol><symbol id="pr-flood" viewBox="0 0 48 48"><path d="M2 30c6-14 18-22 30-18-8 2-12 8-10 14 3-4 8-5 12-2 4 3 8 3 12 0v22H2z" fill="#5b9dff"/><path d="M2 38c6 3 12 3 18 0s12-3 18 0 8 2 8 2v6H2z" fill="#a9c9ff"/><g fill="#cfe0ff"><circle cx="38" cy="8" r="2"/><circle cx="44" cy="14" r="1.6"/><circle cx="31" cy="5" r="1.4"/></g><path d="M8 12h10M4 18h8" stroke="#ff4d6a" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="pr-chain" viewBox="0 0 48 48"><g fill="none" stroke="#cfd8e8" stroke-width="4.5" stroke-linecap="round"><path d="M19 15l-4-4a7 7 0 0 0-10 10l6 6a7 7 0 0 0 9 1"/><path d="M29 33l4 4a7 7 0 0 0 10-10l-6-6a7 7 0 0 0-9-1"/></g><path d="M22 7l2 6M30 9l-3 5M19 40l4-5M27 42l0-6" stroke="#ff4d6a" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="pr-cloud" viewBox="0 0 48 48"><path d="M13 32a8 8 0 0 1 0-16 11 11 0 0 1 21-2 8 8 0 0 1 2 18z" fill="#e9eef7" stroke="#8fa6c8" stroke-width="1.5"/><path d="M27 27l-6 10h6l-4 9 11-13h-6l4-6z" fill="#ffb21f" stroke="#8a5a1c" stroke-width="1"/></symbol><symbol id="pr-num" viewBox="0 0 48 48"><text x="24" y="10" font-size="8" fill="#ffb21f" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">MAX</text><rect x="2" y="14" width="44" height="20" rx="3" fill="#0a1222" stroke="#ff4d6a" stroke-width="2"/><text x="24" y="28" font-size="8" fill="#ff4d6a" font-family="ui-monospace,monospace" font-weight="700" text-anchor="middle" textLength="38" lengthAdjust="spacingAndGlyphs">2147483647</text><path d="M18 40h12M24 37v8" stroke="#ff4d6a" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="pr-image" viewBox="0 0 48 48"><rect x="3" y="7" width="34" height="28" rx="3" fill="#cfd8e8" stroke="#8fa6c8" stroke-width="1.5"/><path d="M7 31l9-10 7 7 4-4 6 7z" fill="#8fa6c8"/><circle cx="28" cy="14" r="3" fill="#8fa6c8"/><rect x="23" y="31" width="23" height="14" rx="3" fill="#ff4d6a"/><text x="34.5" y="41.5" font-size="9" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" text-anchor="middle">403</text></symbol>
 <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4066"/><stop offset="1" stop-color="#141e35"/></linearGradient>
 <linearGradient id="g-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2c4a"/><stop offset="1" stop-color="#071526"/></linearGradient>
 <linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f4690"/><stop offset=".4" stop-color="#5b9dff"/><stop offset="1" stop-color="#1a3c7c"/></linearGradient>
@@ -715,14 +716,46 @@ const G={
 'ログ集約':'たくさんのサーバーのログを1か所に集めて、まとめて検索できるようにする仕組み。調査が一気に速くなります。',
 'オブザーバビリティ':'ログ・メトリクス・トレースを組み合わせて、システムの中で何が起きているかを外から説明できる状態。調査が一気に速くなります。',
 '自動復旧':'よくある障害に対して、決まった手当て（再起動、切り替えなど）を仕組みが自動で行うこと。セルフヒーリングとも言います。',
-'SLO':'サービスの目標水準。例:「リクエストの99.9%が1秒以内に正常に返る」。'
+'SLO':'サービスの目標水準。例:「リクエストの99.9%が1秒以内に正常に返る」。',
+'設定管理':'設定ファイルの中身と変更の記録を管理すること。設定の変更もリリースと同じく、すぐ戻せるようにしておきます。',
+'セッション':'ログインしている状態を覚えておく仕組み。サーバーが何台あっても、同じ置き場で共有するのが基本です。',
+'メッセージキュー':'あとで処理する仕事を順番に並べておく列。注文のあとのメール送信などを後回しにして、画面を速くします。',
+'DLQ':'デッドレターキュー。何度やっても処理できないデータを脇によけておく列。1件の不良で全体が止まるのを防ぎます。',
+'NTP':'サーバーの時計を正確な時刻に合わせ続ける仕組み。時計がずれると、ログインの有効期限やログの順番が狂います。',
+'認証トークン':'ログインした証として発行される合言葉。有効期限が時刻で決まっているので、時計のずれに弱い面があります。',
+'リトライ':'失敗した処理をもう一度やること。すぐに何度もやり直すと、相手をさらに混ませてしまうことがあります。',
+'指数バックオフ':'やり直すたびに、待つ時間を1秒、2秒、4秒…と倍々に空けるやり方。混んでいる相手に優しいリトライです。',
+'スレッド枯渇':'リクエストを受け付ける係（スレッドやワーカー）が全部ふさがり、新しいお客さんを受け付けられなくなる状態。',
+'バックアップ':'データの控え。取れているかだけでなく、実際に戻せるかを定期的に試すのが大切です。',
+'RPO':'目標復旧時点。障害のとき「どの時点までのデータを取り戻せればよいか」。バックアップの間隔で決まります。',
+'監視エージェント':'サーバーの中で動き、CPUやメモリの数値を監視の仕組みに送り続ける小さなプログラム。',
+'死活監視':'相手が生きているかを確かめる監視。「データが届かない」こと自体も異常として知らせます。',
+'レプリケーション':'データベースの中身を、別のサーバーにほぼリアルタイムで写し続ける仕組み。',
+'レプリカ':'レプリケーションで作られた写し。読むだけの処理を受け持って、本体の負荷を減らします。',
+'デッドロック':'2つの処理がお互いに相手の持つ鍵を待って、どちらも進めなくなる状態。鍵を取る順番をそろえると防げます。',
+'CDN':'世界中の中継所に画像やページの写しを置き、近くから届ける仕組み。個人のページを写してはいけません。',
+'個人情報':'名前や住所など、特定の人がわかる情報。漏れたら最優先で止め、影響範囲を調べて報告します。',
+'APIキー':'外部のサービスを使うときに見せる鍵。期限や権限があり、漏れたり切れたりすると使えなくなります。',
+'シークレット管理':'パスワードやAPIキーを、専用の保管庫で安全に保管・差し替えすること。コードに直接書かないのが基本です。',
+'inode':'ファイル1つにつき1つ使う「ファイルの台帳の欄」。容量が空いていても、欄を使い切ると新しいファイルを作れません。',
+'ディスク':'データを長く保存しておく場所。容量とファイル数の両方に上限があります。',
+'SPF':'「このサーバーから送るメールは本物です」とDNSで宣言する仕組み。載っていない送信元はなりすましを疑われます。',
+'マイグレーション':'データベースの表の形を変える作業。大きな表では、表を止めずに変えるやり方を選びます。',
+'ロック':'同じデータを同時に書き換えないためにかける鍵。長くかけると、他の処理が待たされます。',
+'DDoS':'大量の機械から一斉に通信を送りつけて、サービスや回線をあふれさせる攻撃。手前の専用サービスで受け止めます。',
+'中間証明書':'サイトの証明書と、信頼のおおもとをつなぐ証明書。入れ忘れると、古い端末で警告が出ます。',
+'クラウド':'ネット越しに借りるサーバー。中身は自分の責任、その下の物理サーバーはクラウド会社の責任です。',
+'データ型':'その列に入れられる値の種類と範囲。INTは約21億まで、BIGINTは約900京まで入ります。',
+'オーバーフロー':'入れ物の上限を超えてしまうこと。番号や数値が上限に達すると、登録や計算が失敗します。',
+'アクセス権限':'誰が何を見たり変えたりできるかの設定。必要なものだけ許可し、変えるときは影響を確かめます。',
+'ストレージ':'画像やファイルを大量に置いておく保管場所。公開と非公開をフォルダごとに設定します。'
 };
 
 const T={
 spike:{n:'アクセス急増',cat:'traffic',node:'web',d:3,ttl:3,tier:1,next:'webdown',
  al:'HighLatency · p95 > 1.0s',sym:'「表示が遅い」と問い合わせ。Webサーバーが全台CPU 90%超。',
  m:{l:'リクエスト数',u:' rps',b:1200,p:5800,thr:3000,sh:'spike'},
- cl:['リクエスト数 1,200 → 5,800 rps（いつもの約5倍）','SNSで深夜限定クーポンが話題に','エラーはまだ少なく、遅いだけ'],
+ cl:['リクエスト数 1,200 → 5,800 rps（いつもの約5倍）',['SNSで深夜限定クーポンが話題に','テレビ番組で商品が紹介された直後から','メルマガ50万通を一斉に送った直後から','人気の配信者が商品を紹介した'],'エラーはまだ少なく、遅いだけ'],
  why:'壊れたのではなく、お客さんが増えすぎた状態。台数を増やして受け止めるのが本筋です。',
  o:[{t:'Webサーバーを増やす（スケールアウト）',k:'fix',c:1,w:'4台→8台に。負荷が分散され、p95は0.3秒まで戻りました。'},
  {t:'入口でレート制限をかける',k:'stop',c:1,w:'あふれたぶんを待たせて、落ちるのは防げました。ただ待たされるお客さんは出続けます。'},
@@ -741,7 +774,7 @@ webdown:{n:'Webサーバー全滅',cat:'traffic',node:'web',d:7,ttl:0,chain:1,
 disk:{n:'ディスク逼迫',cat:'server',node:'app',d:1,ttl:3,tier:1,next:'diskfull',
  al:'DiskUsage > 90% · app-01',sym:'まだ動いているが、ディスクの空きがみるみる減っている。',
  m:{l:'ディスク使用率',u:'%',b:61,p:93,thr:90,sh:'rise'},
- cl:['/var/log/app/ が 38GB','access.log が1ファイルのまま巨大化（日付で区切られていない）','ログローテーションの設定が見当たらない'],
+ cl:['/var/log/app/ が 38GB',['access.log が1ファイルのまま巨大化（日付で区切られていない）','error.log が同じ警告を毎秒書き続けて巨大化している'],'ログローテーションの設定が見当たらない'],
  why:'ログが溜まり続けているだけ。消して、今後は自動で区切って古いものを消す設定にします。',
  o:[{t:'古いログを圧縮・削除し、ローテーションを設定',k:'fix',c:1,w:'使用率は61%に。以後は毎日区切られ、7日より古いログは自動で消えます。'},
  {t:'ログを手で消すだけ',k:'stop',c:1,w:'今夜は空きました。でも設定はそのままなので、また溜まります。'},
@@ -760,7 +793,7 @@ diskfull:{n:'ディスク満杯でアプリ停止',cat:'server',node:'app',d:6,t
 deploy:{n:'リリース直後のエラー増加',cat:'app',node:'app',d:4,ttl:3,tier:1,
  al:'ErrorRate · 5xx > 5%',sym:'21:50のリリースから、注文ボタンでエラーが出始めた。',
  m:{l:'エラー率',u:'%',b:.3,p:9,thr:5,sh:'step'},
- cl:['デプロイ v2.14.0 を 21:50 に実施','エラーの増え始めがデプロイと同じ時刻','ログ: NullPointerException at OrderService.submit'],
+ cl:['デプロイ v2.14.0 を 21:50 に実施','エラーの増え始めがデプロイと同じ時刻',['ログ: NullPointerException at OrderService.submit','ログ: TypeError: Cannot read properties of undefined (reading \'price\')','ログ: KeyError: \'coupon_code\' in checkout.py']],
  why:'変えた直後に壊れたら、まず変更を戻す。原因調査は戻してからで十分です。',
  o:[{t:'前の版 v2.13.2 にロールバック',k:'fix',c:1,w:'2分で切り替え完了。エラー率は0.3%に。原因は明日、開発チームが調べます。'},
  {t:'アプリを再起動',k:'bad',c:1,w:'壊れたコードがもう一度動いただけでした。'},
@@ -770,7 +803,7 @@ deploy:{n:'リリース直後のエラー増加',cat:'app',node:'app',d:4,ttl:3,
 leak:{n:'メモリリーク',cat:'server',node:'app',d:2,ttl:4,tier:2,next:'oom',
  al:'MemoryUsage > 85% · 上昇中',sym:'アプリのメモリ使用率が、数時間ずっと右肩上がり。',
  m:{l:'メモリ使用率',u:'%',b:40,p:88,thr:85,sh:'saw'},
- cl:['再起動のたびに下がり、また同じ傾きで上がる（ノコギリの歯の形）','3日前のリリース v2.12 から傾きが急に','プロセス app-server が 7.8GB 使用'],
+ cl:['再起動のたびに下がり、また同じ傾きで上がる（ノコギリの歯の形）',['3日前のリリース v2.12 から傾きが急に','3日前に入れた画像処理ライブラリの更新から傾きが急に'],'プロセス app-server が 7.8GB 使用'],
  why:'使ったメモリを返さないバグ。再起動は時間稼ぎで、直すには原因の版を戻します。',
  o:[{t:'3日前の変更をロールバック',k:'fix',c:1,w:'傾きが平らになりました。リークの元が消えたので、もう増えません。'},
  {t:'再起動して時間を稼ぐ',k:'stop',c:1,w:'いったん下がりました。数時間後、同じ傾きで戻ってきます。'},
@@ -789,7 +822,7 @@ oom:{n:'メモリ不足で強制終了',cat:'server',node:'app',d:6,ttl:0,chain:
 slowq:{n:'DBが重い',cat:'db',node:'db',d:3,ttl:3,tier:2,next:'connmax',
  al:'DB CPU 98% · 応答遅延',sym:'全ページが遅い。Webは暇そうなのに、DBだけ真っ赤。',
  m:{l:'DB CPU',u:'%',b:30,p:98,thr:80,sh:'step'},
- cl:['スロークエリログ: SELECT * FROM orders WHERE user_id = ? … 4.2秒','実行計画: 全件スキャン（800万行を1件ずつ確認）','昨日、注文履歴の新しい画面を公開'],
+ cl:['スロークエリログ: SELECT * FROM orders WHERE user_id = ? … 4.2秒','実行計画: 全件スキャン（800万行を1件ずつ確認）',['昨日、注文履歴の新しい画面を公開','今日、管理画面に「購入者検索」を追加']],
  why:'目印（インデックス）のない列で探している。目次を作れば一瞬で終わります。',
  o:[{t:'orders.user_id にインデックスを追加',k:'fix',c:1,w:'4.2秒 → 0.003秒。DBのCPUは25%に下がりました。'},
  {t:'新画面を機能フラグで一時オフ',k:'stop',c:1,w:'重い検索が止まり、DBは落ち着きました。画面を戻せばまた重くなります。'},
@@ -808,7 +841,7 @@ connmax:{n:'DB接続数が上限',cat:'db',node:'db',d:6,ttl:0,chain:1,
 cert:{n:'SSL証明書の期限切れ',cat:'edge',node:'lb',d:5,ttl:0,tier:1,
  al:'Synthetic · HTTPS 証明書エラー',sym:'ブラウザに「この接続ではプライバシーが保護されません」と出る。',
  m:{l:'外形監視の成功率',u:'%',b:100,p:0,thr:95,sh:'drop'},
- cl:['証明書の有効期限: 今日 0:00 まで','更新案内のメールが、異動した人の宛先に届いていた','サーバー自体は正常に動いている'],
+ cl:['証明書の有効期限: 今日 0:00 まで',['更新案内のメールが、異動した人の宛先に届いていた','更新案内のメールが、迷惑メールフォルダに入っていた','更新の担当者が休暇中で、引き継ぎ表に載っていなかった'],'サーバー自体は正常に動いている'],
  why:'期限切れ。新しい証明書に入れ替え、ロードバランサーに読み込ませます。',
  o:[{t:'証明書を更新し、ロードバランサーに再読込',k:'fix',c:2,w:'新しい証明書に入れ替え。外形監視が全拠点で緑に戻りました。'},
  {t:'サーバーを再起動',k:'bad',c:1,w:'期限切れの証明書がそのまま読み込まれただけでした。'},
@@ -826,7 +859,7 @@ dns:{n:'DNS設定ミス',cat:'edge',node:'dns',d:4,ttl:3,tier:3,
 bot:{n:'不審な大量アクセス',cat:'traffic',node:'lb',d:3,ttl:3,tier:2,
  al:'RequestRate 急増 · 特定IP帯',sym:'ログイン画面へのアクセスだけが異常に多い。',
  m:{l:'ログイン失敗数',u:'/秒',b:2,p:300,thr:50,sh:'spike'},
- cl:['上位10個のIPで全体の70%','毎秒300回のログイン失敗（パスワード総当たりの疑い）','どれも同じ User-Agent'],
+ cl:['上位10個のIPで全体の70%',['毎秒300回のログイン失敗（パスワード総当たりの疑い）','流出したIDとパスワードの組を順に試している（リスト型攻撃の疑い）'],'どれも同じ User-Agent'],
  why:'人ではなくボット。入口（WAF）で止めるのが正解です。',
  o:[{t:'WAFで該当IPとパターンをブロック',k:'fix',c:1,w:'攻撃は入口で止まり、ログイン失敗は毎秒2回に戻りました。'},
  {t:'Webサーバーを増やして受け止める',k:'stop',c:1,w:'落ちずには済みます。でも攻撃は続き、費用もかさみます。'},
@@ -844,7 +877,7 @@ extapi:{n:'決済だけ失敗',cat:'app',node:'pay',d:3,ttl:4,tier:3,
 cache:{n:'キャッシュ全消え',cat:'db',node:'cache',d:4,ttl:3,tier:3,next:'connmax',
  al:'Cache hit rate 95% → 3%',sym:'キャッシュサーバーが再起動。直後からDBが悲鳴を上げている。',
  m:{l:'キャッシュヒット率',u:'%',b:95,p:3,thr:80,sh:'drop'},
- cl:['cache-01 がメモリ上限で自動再起動（1:05）','ヒット率ほぼゼロ。全部の問い合わせがDBへ','DBのCPUが急上昇中'],
+ cl:[['cache-01 がメモリ上限で自動再起動（1:05）','cache-01 が載っているサーバーが停止し、空の状態で自動復旧（1:05）'],'ヒット率ほぼゼロ。全部の問い合わせがDBへ','DBのCPUが急上昇中'],
  why:'キャッシュは「よく聞かれる答えのメモ」。消えたメモを温め直す間、入口を少し絞ります。',
  o:[{t:'入口を少し絞り、人気ページからキャッシュを温める',k:'fix',c:1,w:'ヒット率は30分で90%に。DBも落ち着きました。'},
  {t:'DBを再起動',k:'bad',c:1,w:'再起動後も全員がDBに来るので、すぐまた真っ赤です。'},
@@ -871,12 +904,197 @@ noise:{n:'鳴り止まないアラート',cat:'mon',node:'mon',d:0,ttl:0,tier:2,
 link:{n:'回線のパケットロス',cat:'edge',node:'net',d:3,ttl:4,tier:4,
  al:'PathLoss 8% · DC → ISP-A',sym:'西日本のお客さんだけ遅い。東京からは速い。',
  m:{l:'パケットロス',u:'%',b:0,p:8,thr:2,sh:'step'},
- cl:['経路分析: ISP-A の区間でロス8%','ISP-B 経由の経路は正常','ISP-A の障害情報ページ: 大阪で工事中'],
+ cl:['経路分析: ISP-A の区間でロス8%','ISP-B 経由の経路は正常',['ISP-A の障害情報ページ: 大阪で工事中','ISP-A の障害情報ページ: 西日本の中継設備で故障']],
  why:'自社の外、回線業者の区間の問題。もう1本の回線に切り替えます。',
  o:[{t:'通信を ISP-B 経由に切り替える',k:'fix',c:1,w:'経路が変わり、西日本の表示速度が戻りました。'},
  {t:'ISP-A の復旧を待つ',k:'stop',c:1,w:'工事が終われば直ります。それまでは遅いままです。'},
  {t:'Webサーバーを増やす',k:'bad',c:1,w:'遅いのは途中の道でした。サーバーを増やしても変わりません。'}],
- tm:['パケットロス','冗長化']}
+ tm:['パケットロス','冗長化']},
+config:{n:'設定ミスで起動できない',cat:'app',node:'app',d:4,ttl:3,tier:1,
+ al:'AppStartFailed · 3/4台',sym:'23:20の設定変更のあと、アプリが立ち上がらない台が出てきた。',
+ m:{l:'ヘルスチェック成功率',u:'%',b:100,p:25,thr:90,sh:'drop'},
+ cl:['23:20 に接続先の設定ファイル（app.yaml）を全台に配った',['ログ: could not connect to db-primary:5433（正しくは 5432）','ログ: unknown host db-primay（正しくは db-primary）','ログ: invalid value "30s " for timeout（末尾に空白）'],'設定を配る前の1台だけは正常に動いている'],
+ why:'設定の変更もリリースと同じ「変更」。まず前の設定に戻すのが早道です。',
+ o:[{t:'前の設定ファイルに戻し、1台ずつ再起動',k:'fix',c:1,w:'正しい設定で4台とも起動。ヘルスチェックが緑に戻りました。'},
+ {t:'アプリを全台いっせいに再起動',k:'bad',c:1,w:'同じ間違った設定を読み直しただけ。動いていた1台まで止まりました。'},
+ {t:'動いている1台に全部寄せる',k:'stop',c:1,w:'1台で回すので遅いですが、止まりはしません。'},
+ {t:'DBを再起動',k:'bad',c:1,w:'DBは元気でした。間違っていたのはアプリ側の宛先です。'}],
+ tm:['設定管理','ロールバック']},
+session:{n:'ログインがすぐ切れる',cat:'app',node:'lb',d:2,ttl:4,tier:1,
+ al:'Re-login 急増 · セッション切れ',sym:'「何度ログインしてもすぐ切れる」と問い合わせ。カートの中身も消える。',
+ m:{l:'再ログイン数',u:'/分',b:20,p:340,thr:100,sh:'step'},
+ cl:[['21:00 にWebサーバーを2台から4台に増やした','21:00 にWebサーバーを1台入れ替えた'],'ログイン状態（セッション）を、各サーバーのメモリに持っている','ロードバランサーは毎回ちがうサーバーに振り分けている'],
+ why:'ログイン情報がサーバーごとにバラバラ。全台で共有できる置き場に移します。',
+ o:[{t:'セッションを共有のキャッシュに置く設定にする',k:'fix',c:2,w:'どのサーバーに当たってもログインが続くように。問い合わせが止まりました。'},
+ {t:'同じ人は同じサーバーへ振り分ける（スティッキー）',k:'stop',c:1,w:'ひとまず切れなくなりました。1台落ちると、その人たちはまたログアウトです。'},
+ {t:'Webサーバーをさらに増やす',k:'bad',c:1,w:'振り分け先が増えて、もっと切れやすくなりました。'}],
+ tm:['セッション','ロードバランサー']},
+queue:{n:'後回しの処理が詰まる',cat:'app',node:'batch',d:2,ttl:4,tier:2,
+ al:'Queue depth 48,000 · 増加中',sym:'注文は通るのに「確認メールが来ない」「ポイントが付かない」と問い合わせ。',
+ m:{l:'キューにたまった件数',u:'件',b:30,p:48000,thr:5000,sh:'rise'},
+ cl:['注文のあとの処理（メール・ポイント）は、順番待ちの列（キュー）で後回しにしている','列から取り出す係（ワーカー）が 22:05 から全部止まっている',['ワーカーのログ: 壊れたデータ1件で落ち、再起動のたびに同じ1件でまた落ちる','ワーカーのログ: 絵文字入りの住所1件を読めずに落ち、同じ1件で落ち続けている']],
+ why:'1件の不良データで列全体が止まっている。その1件だけ脇によけて、係を再開します。',
+ o:[{t:'不良データを隔離用の列（DLQ）によけて、ワーカーを再開',k:'fix',c:1,w:'ワーカーが動き出し、たまった4万8千件は40分で流れきりました。'},
+ {t:'ワーカーを再起動する',k:'bad',c:1,w:'同じ1件を読んで、3秒でまた落ちました。'},
+ {t:'列を空にしてやり直す',k:'bad',c:1,w:'列は空になりましたが、4万8千件分のメールとポイントが消えました。'},
+ {t:'お知らせを出して問い合わせに備える',k:'stop',c:1,w:'問い合わせは落ち着きましたが、列は詰まったままです。'}],
+ tm:['メッセージキュー','DLQ']},
+ntp:{n:'サーバーの時計がずれる',cat:'server',node:'app',d:2,ttl:4,tier:2,
+ al:'Auth errors · token not yet valid',sym:'一部のお客さんだけログインに失敗する。何度やってもダメな人と、平気な人がいる。',
+ m:{l:'時計のずれ',u:'秒',b:0,p:310,thr:60,sh:'rise'},
+ cl:['失敗するのは app-03 に当たったときだけ',['app-03 の時計が5分進んでいる','app-03 の時計が5分遅れている'],['時刻合わせ（NTP）が先週の設定変更から止まっている','時刻合わせ（NTP）の接続先が、廃止されたサーバーのまま']],
+ why:'時計がずれて、ログインの有効期限の計算が狂っている。時刻合わせを直します。',
+ o:[{t:'NTPを直して時刻を合わせ、ずれを監視に入れる',k:'fix',c:1,w:'app-03 の時計が正しくなり、ログインの失敗はゼロに。'},
+ {t:'app-03 をロードバランサーから外す',k:'stop',c:1,w:'失敗は止まりました。1台少ないぶん少し重くなります。'},
+ {t:'お客さんにパスワードの再設定をお願いする',k:'bad',c:1,w:'パスワードは関係ありませんでした。問い合わせが倍に増えました。'}],
+ tm:['NTP','認証トークン']},
+ratelimit:{n:'外部APIに断られる',cat:'app',node:'pay',d:3,ttl:3,tier:2,
+ al:'payment-api 429 Too Many Requests',sym:'決済の一部が「混み合っています」で失敗。決済会社は正常だと言っている。',
+ m:{l:'429エラー',u:'/分',b:0,p:900,thr:100,sh:'spike'},
+ cl:['決済会社との契約は「1秒に100回まで」','失敗するとすぐ3回やり直す設定。やり直しがさらに呼び出しを増やしている',['今夜はキャンペーンで注文がいつもの2倍','今夜は定期購入の一斉決済が重なっている']],
+ why:'すぐやり直すせいで、上限にぶつかり続けている。やり直しの間隔を少しずつ空けます。',
+ o:[{t:'やり直しを「間隔を少しずつ空ける」方式に変える',k:'fix',c:1,w:'呼び出しが上限の中に収まり、429はほぼゼロになりました。'},
+ {t:'決済会社に上限の一時引き上げを頼む',k:'stop',c:2,w:'夜間窓口が対応してくれました。作りの問題は残っています。'},
+ {t:'やり直し回数を10回に増やす',k:'bad',c:1,w:'断られる回数が3倍に。決済会社から警告メールが届きました。'}],
+ tm:['レート制限','リトライ','指数バックオフ']},
+threads:{n:'受付の窓口がふさがる',cat:'app',node:'web',d:3,ttl:3,tier:2,next:'webdown',
+ al:'Web busy workers 200/200',sym:'WebサーバーのCPUは20%なのに、ページが表示されない。',
+ m:{l:'使用中のワーカー',u:'',b:40,p:200,thr:180,sh:'rise'},
+ cl:[['全ワーカーが「おすすめ商品API」の返事待ちで止まっている','全ワーカーが「在庫確認API」の返事待ちで止まっている'],'その相手が、今夜から1回60秒かかっている','待つ時間の上限（タイムアウト）が設定されていない'],
+ why:'遅い相手を待ち続けて、受付の窓口が全部ふさがった。待つ時間に上限をつけます。',
+ o:[{t:'遅いAPIに2秒のタイムアウトを入れ、間に合わなければ表示を省く',k:'fix',c:1,w:'ワーカーが空き、ページは0.4秒で出るように。その欄だけ一時的に空です。'},
+ {t:'Webを再起動する',k:'stop',c:1,w:'いったん空きました。同じAPIの返事待ちで、また埋まっていきます。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'増えたぶんのワーカーも、すぐ同じ返事待ちで埋まりました。'}],
+ tm:['タイムアウト','スレッド枯渇']},
+backup:{n:'バックアップの失敗',cat:'db',node:'batch',d:1,ttl:4,tier:2,
+ al:'Backup job FAILED · 3日連続',sym:'サービスは元気。でも夜間バックアップが3日続けて失敗していた。',
+ m:{l:'最後に成功したバックアップ',u:'時間前',b:20,p:74,thr:30,sh:'rise'},
+ cl:['エラー: 保存先の空きが足りない','保存先に、消し忘れた古いバックアップが90日分',['失敗の通知は、もう使われていないメーリングリスト宛てだった','失敗の通知は、誰も見ていないチャンネルに流れていた']],
+ why:'今は無害でも、DBが壊れたら戻せない状態。空きを作って取り直し、通知先も直します。',
+ o:[{t:'古いバックアップを整理して取り直し、通知先を直す',k:'fix',c:2,w:'1時間後に成功。古いものは30日で自動で消えるようにしました。'},
+ {t:'保存先を増設して取り直す',k:'stop',c:1,w:'今夜は取れました。整理しないので、いずれまた埋まります。'},
+ {t:'明日の日中に回す',k:'bad',c:1,w:'バックアップのない夜がもう1日。何も起きなかったのは運が良かっただけです。'}],
+ tm:['バックアップ','RPO']},
+agent:{n:'監視が黙り込む',cat:'mon',node:'mon',d:1,ttl:4,tier:2,
+ al:'NoData · 12台からデータなし',sym:'グラフが23:00からぷっつり途切れている。アラートは1件も鳴っていない。',
+ m:{l:'データが届いている台数',u:'台',b:24,p:12,thr:22,sh:'drop'},
+ cl:['途切れたのは、監視エージェントが自動更新された12台','新しい版のエージェントが起動に失敗している','「データが来ない」こと自体を知らせるアラートがない'],
+ why:'見張りが止まると、障害が起きても気づけない。エージェントを戻し、沈黙でも鳴るようにします。',
+ o:[{t:'エージェントを前の版に戻し、データが途切れたら鳴る設定を足す',k:'fix',c:1,w:'12台のグラフが戻りました。次に止まっても5分で気づけます。'},
+ {t:'エージェントを再起動する',k:'stop',c:1,w:'しばらく動きました。新しい版なので1時間ほどでまた落ちます。'},
+ {t:'サーバーを再起動する',k:'bad',c:1,w:'サーバーは元気でした。止まっていたのは見張り役の方です。'}],
+ tm:['監視エージェント','死活監視']},
+storage:{n:'商品画像が出ない',cat:'app',node:'web',d:3,ttl:3,tier:2,
+ al:'Images 403 · 商品画像',sym:'商品画像が全部灰色の四角になっている。文字は普通に出る。',
+ m:{l:'画像の表示エラー',u:'%',b:0,p:100,thr:5,sh:'step'},
+ cl:['画像の置き場（ストレージ）が「アクセス拒否」を返している',['22:50 にセキュリティ担当が保管場所の権限を一括で締めた','22:50 に保管場所の設定をテンプレートで上書きした'],'そのとき商品画像のフォルダまで「非公開」になった'],
+ why:'権限を締めすぎた。商品画像のフォルダだけ公開読み取りに戻し、担当者と共有します。',
+ o:[{t:'商品画像のフォルダだけ公開読み取りに戻す',k:'fix',c:1,w:'画像が戻りました。担当者にも経緯を共有しました。'},
+ {t:'保管場所を丸ごと公開に戻す',k:'bad',c:1,w:'画像は出ましたが、非公開の書類まで見える状態に。慌てて戻しました。'},
+ {t:'Webサーバーを再起動',k:'bad',c:1,w:'Webは正常でした。断っているのは画像の置き場です。'}],
+ tm:['アクセス権限','ストレージ']},
+replag:{n:'注文が履歴に出ない',cat:'db',node:'db',d:2,ttl:4,tier:3,
+ al:'Replica lag 840s',sym:'「注文したのに注文履歴に出ない」と問い合わせ。十数分たつと出る。',
+ m:{l:'写しの遅れ',u:'秒',b:1,p:840,thr:60,sh:'rise'},
+ cl:['注文は本体（プライマリ）に書き、履歴は写し（レプリカ）から読んでいる','写しの更新が14分遅れている',['写しの上で、経理の重い集計が1時間動き続けている','写しの上で、分析チームの全件エクスポートが動き続けている']],
+ why:'写しが重い集計に手を取られて追いつけない。集計を止めて、写しを追いつかせます。',
+ o:[{t:'重い集計を止め、集計専用の写しに移す',k:'fix',c:1,w:'遅れは3分でゼロに。履歴もすぐ出るようになりました。'},
+ {t:'履歴の画面だけ本体から読む',k:'stop',c:1,w:'履歴はすぐ出ます。本体の負荷が少し上がりました。'},
+ {t:'写しを作り直す',k:'bad',c:1,w:'コピーに2時間。その間、履歴の画面はまったく使えませんでした。'}],
+ tm:['レプリケーション','レプリカ']},
+deadlock:{n:'処理どうしの取り合い',cat:'db',node:'db',d:3,ttl:3,tier:3,
+ al:'DB deadlocks 40/分',sym:'注文とポイント付与が、ときどき同時に失敗する。',
+ m:{l:'デッドロック',u:'/分',b:0,p:40,thr:5,sh:'step'},
+ cl:[['今日入ったポイント付与の新しい処理と、注文の処理が、同じ2つの表を使う','今日入った在庫の自動補充と、注文の処理が、同じ2つの表を使う'],'片方は「在庫→ポイント」、もう片方は「ポイント→在庫」の順で鍵をかける','お互い相手の鍵を待って止まり、DBが片方を強制終了している'],
+ why:'2つの処理が逆の順番で鍵を取り合っている。新しい方を止めて、順番をそろえてもらいます。',
+ o:[{t:'新しい処理を機能フラグで止め、鍵の順番をそろえて出し直してもらう',k:'fix',c:1,w:'デッドロックはゼロに。直した版は明日の日中に出ます。'},
+ {t:'失敗した注文を自動でやり直す',k:'stop',c:1,w:'注文はほぼ通るように。裏では取り合いが続いています。'},
+ {t:'DBを強くする',k:'bad',c:1,w:'速くはなりましたが、取り合いの回数は同じでした。'}],
+ tm:['デッドロック','機能フラグ']},
+cdn:{n:'他人のページが見える',cat:'edge',node:'web',d:5,ttl:3,tier:3,
+ al:'CS: 他人の名前が表示される',sym:'「マイページに知らない人の名前と住所が出た」と問い合わせ。',
+ m:{l:'マイページの使い回し配信',u:'%',b:0,p:64,thr:1,sh:'step'},
+ cl:[['22:30 にCDN（配信の中継所）の設定を変えた','22:30 にCDNの設定を新しいテンプレートに置き換えた'],'その変更で、マイページまで「全員に同じ内容を配る」対象になった','最初に開いた人のページが、他の人にも配られている'],
+ why:'個人のページを使い回しの対象にしてしまった。対象から外し、配った分を全部消します。急ぎです。',
+ o:[{t:'マイページを対象から外し、CDNのキャッシュを全部消す',k:'fix',c:1,w:'他人のページは出なくなりました。明日、影響範囲を調べて報告します。'},
+ {t:'マイページを一時的に閉じる',k:'stop',c:1,w:'漏れは止まりました。お客さんはマイページを使えません。'},
+ {t:'Webサーバーを再起動',k:'bad',c:1,w:'配っているのは手前の中継所でした。漏れは続いています。'}],
+ tm:['CDN','キャッシュ','個人情報']},
+apikey:{n:'決済の鍵が切れる',cat:'app',node:'pay',d:4,ttl:0,tier:3,
+ al:'payment-api 401 Unauthorized',sym:'0:00ちょうどから、決済が全件失敗している。',
+ m:{l:'決済の成功率',u:'%',b:99,p:0,thr:95,sh:'drop'},
+ cl:['決済会社から返ってくるのは「認証エラー」','決済会社のAPIキーの有効期限が今日の0:00',['期限の案内メールは、退職した人の宛先に届いていた','期限の案内は、管理画面にだけ表示されていた']],
+ why:'鍵の期限切れ。新しい鍵を発行して差し替えます。',
+ o:[{t:'新しいAPIキーを発行し、秘密情報の保管庫で差し替える',k:'fix',c:1,w:'決済が通るように。期限の30日前に知らせる設定も入れました。'},
+ {t:'決済会社に障害か問い合わせる',k:'bad',c:1,w:'「当社は正常です」との返事。30分たっただけでした。'},
+ {t:'アプリを再起動',k:'bad',c:1,w:'期限切れの鍵をもう一度読み込んだだけでした。'}],
+ tm:['APIキー','シークレット管理']},
+inode:{n:'空きがあるのに書けない',cat:'server',node:'app',d:2,ttl:3,tier:3,next:'diskfull',
+ al:'No space left · 空き容量は40%',sym:'ディスクは40%空いているのに「空きがありません」と言われ、アップロードが失敗する。',
+ m:{l:'ファイル数の上限（inode）',u:'%',b:50,p:100,thr:90,sh:'rise'},
+ cl:['容量ではなく、ファイルの「数」の上限（inode）を使い切っている',['/tmp/sessions に小さなファイルが1200万個','/var/cache/thumbs に小さな画像ファイルが900万個'],'古い一時ファイルを消す処理が、先月から動いていない'],
+ why:'容量ではなくファイル数の上限。小さなゴミファイルを消し、掃除を自動に戻します。',
+ o:[{t:'古い一時ファイルを消し、定期の掃除を直す',k:'fix',c:1,w:'inodeの使用率は12%に。掃除も毎時動くようになりました。'},
+ {t:'一時ファイルの置き場を別のディスクに移す',k:'stop',c:1,w:'今夜は書けるように。ファイルは増え続けます。'},
+ {t:'ディスクの容量を倍にする',k:'bad',c:1,w:'容量は増えましたが、ファイル数の上限はそのままでした。'}],
+ tm:['inode','ディスク']},
+mail:{n:'確認メールが届かない',cat:'app',node:'app',d:2,ttl:4,tier:3,
+ al:'Mail bounce 38%',sym:'「会員登録の確認メールが来ない」と問い合わせが続く。',
+ m:{l:'メールの不達率',u:'%',b:1,p:38,thr:10,sh:'step'},
+ cl:['大手のメールサービス宛てだけ「なりすましの疑い」で拒否されている','今週、メールの送信サービスを乗り換えた','送り主を証明する設定（SPF）に、新しい送信サービスが入っていない'],
+ why:'送り主の証明（SPF）に新しい送信元が載っていない。DNSに書き足します。',
+ o:[{t:'DNSのSPFに新しい送信サービスを書き足す',k:'fix',c:1,w:'30分ほどで受け取られるように。不達率は1%に戻りました。'},
+ {t:'前の送信サービスに戻す',k:'stop',c:1,w:'届くようになりました。乗り換えはやり直しです。'},
+ {t:'全員にメールを送り直す',k:'bad',c:1,w:'同じ理由で拒否され、迷惑メールとしての評価がさらに下がりました。'}],
+ tm:['SPF','DNS']},
+migrate:{n:'表の変更で注文が止まる',cat:'db',node:'db',d:4,ttl:3,tier:3,next:'connmax',
+ al:'DB lock wait · orders',sym:'23:30のリリースから、注文が数十秒待たされたあと失敗する。',
+ m:{l:'鍵の空き待ち',u:'件',b:0,p:320,thr:50,sh:'rise'},
+ cl:[['リリースと一緒に、注文の表に列を足す変更（ALTER TABLE）が走った','リリースと一緒に、注文の表に目次（インデックス）を足す変更が走った'],'800万行の表を変える間、表全体に鍵がかかっている','終わるまで、あと2時間かかる見込み'],
+ why:'大きな表の変更が鍵をかけ続けている。いったん止めて、表を止めないやり方で日中にやり直します。',
+ o:[{t:'表の変更を中断し、ロックしない方法で日中にやり直す',k:'fix',c:1,w:'鍵が外れ、注文が流れ始めました。'},
+ {t:'終わるまで「メンテナンス中」を出す',k:'stop',c:1,w:'失敗は止まりますが、2時間注文を受けられません。'},
+ {t:'DBを再起動',k:'bad',c:1,w:'変更の巻き戻しにさらに時間がかかり、余計に長引きました。'}],
+ tm:['マイグレーション','ロック']},
+ddos:{n:'回線ごとあふれる攻撃',cat:'traffic',node:'net',d:5,ttl:3,tier:4,
+ al:'Inbound 9.6Gbps · 上限10Gbps',sym:'サイト全体がつながりにくい。サーバーまで通信がほとんど届いていない。',
+ m:{l:'回線の使用量',u:'Gbps',b:1.2,p:9.6,thr:8,sh:'spike'},
+ cl:[['世界中の3万台から、意味のない大量の通信（DDoS攻撃）','乗っ取られた家庭用ルーター数万台から、大量の通信（DDoS攻撃）'],'回線そのものが詰まっていて、自社の入口では止めきれない','契約しているDDoS対策サービスが「手動で切り替え」の設定のまま'],
+ why:'回線ごとあふれる攻撃は、手前の大きな防波堤（DDoS対策サービス）で受け止めます。',
+ o:[{t:'DDoS対策サービスに通信を切り替える',k:'fix',c:1,w:'攻撃は手前で吸収され、サイトは普段どおりに戻りました。'},
+ {t:'海外からのアクセスを一時的に遮断',k:'stop',c:1,w:'だいぶ軽くなりました。海外のお客さんも入れません。'},
+ {t:'Webサーバーを増やす',k:'bad',c:1,w:'あふれているのは手前の回線。サーバーには届いてすらいません。'},
+ {t:'WAFのルールを足す',k:'bad',c:1,w:'入口のルールは効いていますが、その手前の回線が詰まったままです。'}],
+ tm:['DDoS','CDN']},
+midcert:{n:'一部のスマホだけ警告',cat:'edge',node:'lb',d:3,ttl:4,tier:4,
+ al:'CS: 一部のAndroidで証明書の警告',sym:'パソコンやiPhoneでは見られるのに、古いAndroidの人だけ「安全ではない」と出る。',
+ m:{l:'証明書エラーの問い合わせ',u:'件',b:0,p:60,thr:10,sh:'step'},
+ cl:['昨日、証明書を更新した','新しい証明書だけを入れ、つなぎ役の証明書（中間証明書）を入れ忘れた','新しい端末は自分で補えるが、古い端末は補えない'],
+ why:'証明書のつなぎ役が抜けている。セットで入れ直します。',
+ o:[{t:'中間証明書を含めて入れ直す',k:'fix',c:1,w:'どの端末でも鍵マークが出るようになりました。'},
+ {t:'期限まで3日の古い証明書に戻す',k:'stop',c:1,w:'ひとまず見られます。3日後にまた同じ作業です。'},
+ {t:'「新しい端末で見て」と案内する',k:'bad',c:1,w:'お客さんの端末は変えられません。問い合わせは増える一方でした。'},
+ {t:'サーバーを再起動',k:'bad',c:1,w:'抜けたままの証明書を読み込み直しただけでした。'}],
+ tm:['SSL証明書','中間証明書']},
+cloudhost:{n:'クラウドの床の不調',cat:'server',node:'web',d:3,ttl:3,tier:4,
+ al:'web-02 · ステータスチェック失敗',sym:'web-02だけ、ときどき数秒固まる。中身は何も変えていない。',
+ m:{l:'web-02の応答時間',u:'ms',b:80,p:4200,thr:1000,sh:'flap'},
+ cl:[['クラウド会社から通知:「web-02 が載っている物理サーバーが劣化」','クラウド会社の障害ページ:「一部のホストでディスク性能が低下」'],'同じ設定の他の3台は正常','web-02 の中のアプリやOSに異常は見当たらない'],
+ why:'自分ではなく、クラウドの床（物理サーバー）の不調。止めて起動し直すと、健康な別の床に移ります。',
+ o:[{t:'web-02 を振り分けから外し、停止→起動で別の物理サーバーへ移す',k:'fix',c:1,w:'別の物理サーバーで起動。応答は80msに戻りました。'},
+ {t:'web-02 を振り分けから外すだけ',k:'stop',c:1,w:'固まりは止まりました。3台で回すので少し重めです。'},
+ {t:'web-02 の中でアプリを再起動',k:'bad',c:1,w:'アプリは元気でした。床の不調はそのままです。'}],
+ tm:['クラウド','ロードバランサー']},
+autoinc:{n:'注文番号が上限に',cat:'db',node:'db',d:5,ttl:0,tier:4,
+ al:'INSERT failed · orders',sym:'急に新しい注文が1件も入らなくなった。ほかの機能は普通に動く。',
+ m:{l:'注文の登録成功率',u:'%',b:100,p:0,thr:95,sh:'drop'},
+ cl:['エラー: 注文番号の値が範囲外','注文番号の列が「約21億まで」の型（INT）','今夜、注文番号が 2,147,483,647 に達した'],
+ why:'番号の上限にぶつかった。もっと大きな数が入る型（BIGINT）に広げます。',
+ o:[{t:'注文番号の列をBIGINTに変える（止めずに変更）',k:'fix',c:2,w:'1時間かかりましたが、注文が再び入るように。当分はもう上限に届きません。'},
+ {t:'別の表に注文を一時的にためる',k:'stop',c:1,w:'受付だけは再開。あとで元の表に移す手間が残ります。'},
+ {t:'DBを再起動',k:'bad',c:1,w:'番号は戻りません。同じエラーのままです。'},
+ {t:'古い注文を消して番号を空ける',k:'bad',c:1,w:'番号は詰め直されません。消した注文の問い合わせが来るだけでした。'}],
+ tm:['データ型','オーバーフロー']}
 };
 const TKEYS=Object.keys(T);
 
@@ -895,7 +1113,7 @@ logrot:{n:'ログローテーション標準化',k:'auto',d:'ディスク逼迫�
 certauto:{n:'証明書の自動更新',k:'auto',d:'証明書切れが起きなくなる。',never:['cert'],tm:'SSL証明書'},
 canary:{r:1,n:'カナリアリリース',k:'auto',d:'リリース不具合の被害が半分になり、45分で自動でロールバックされる。',auto:['deploy'],mul:{deploy:.5},tm:'カナリアリリース'},
 waf:{r:1,n:'WAF',k:'auto',d:'不審な大量アクセスは被害が半分になり、45分で自動ブロックされる。',auto:['bot'],mul:{bot:.5},tm:'WAF'},
-cb:{n:'サーキットブレーカー',k:'auto',d:'外部サービスの障害の被害が3分の1になる。',mul:{extapi:.34},tm:'サーキットブレーカー'},
+cb:{n:'サーキットブレーカー',k:'auto',d:'外部サービスの障害（決済の失敗・外部APIに断られる）の被害が3分の1になる。',mul:{extapi:.34,ratelimit:.34},tm:'サーキットブレーカー'},
 jobguard:{n:'ジョブの重複起動防止',k:'auto',d:'深夜バッチの暴走が起きなくなる。',never:['batch'],tm:'cron'},
 alertclean:{n:'アラートの棚卸し',k:'auto',d:'鳴り止まないアラート（誤検知）が起きなくなる。',never:['noise'],tm:'アラート疲れ'},
 runbook:{n:'Runbook',k:'ppl',d:'原因が見えている障害は、手順書どおりの対処に印がつき、その対処の時間が2割短くなる。',runbook:1,tm:'Runbook'},
@@ -1102,7 +1320,7 @@ function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;
 
 /* chat */
 const ROLE={cs:{n:'サポート 木村',c:'#ff8a5b'},boss:{n:'部長',c:'#ffb21f'},exec:{n:'事業責任者',c:'#ff4d6a'},you:{n:'あなた',c:'#33c6ff'},dev:{n:'開発チーム',c:'#2ed68a'},bot:{n:'状況共有ボット',c:'#94a3ba'}};
-const CS_T={spike:'サイトが重いって問い合わせが続いてます',webdown:'サイトが開かないって電話が鳴りっぱなしです',bot:'ログインできないってお客さんがいます',disk:'今のところ問い合わせはないです',diskfull:'注文できないって電話が来ています',deploy:'注文ボタンでエラーが出るって問い合わせが来てます',leak:'ときどき遅いって声があります',oom:'注文できないって電話が来ています',slowq:'全体的に遅いって声が増えてます',connmax:'どのページもエラーになるみたいです',cert:'ブラウザに警告が出るって問い合わせが来てます',dns:'一部のお客さんだけ繋がらないみたいです',extapi:'決済できないってお客さんが怒ってます',cache:'急に遅くなったって声が増えてます',batch:'朝のレポートが間に合うか心配です',link:'西日本のお客さんから遅いって声が来てます'};
+const CS_T={spike:'サイトが重いって問い合わせが続いてます',webdown:'サイトが開かないって電話が鳴りっぱなしです',bot:'ログインできないってお客さんがいます',disk:'今のところ問い合わせはないです',diskfull:'注文できないって電話が来ています',deploy:'注文ボタンでエラーが出るって問い合わせが来てます',leak:'ときどき遅いって声があります',oom:'注文できないって電話が来ています',slowq:'全体的に遅いって声が増えてます',connmax:'どのページもエラーになるみたいです',cert:'ブラウザに警告が出るって問い合わせが来てます',dns:'一部のお客さんだけ繋がらないみたいです',extapi:'決済できないってお客さんが怒ってます',cache:'急に遅くなったって声が増えてます',batch:'朝のレポートが間に合うか心配です',link:'西日本のお客さんから遅いって声が来てます',config:'注文できないって電話が来ています',session:'すぐログアウトされるって問い合わせが続いてます',queue:'注文確認メールが来ないって問い合わせです',ntp:'ログインできない人がいるみたいです',ratelimit:'決済が混み合ってるって出るそうです',threads:'ページが真っ白のまま開かないって声が来てます',storage:'商品の写真が出ないって問い合わせです',replag:'注文したのに履歴に出ないって声があります',deadlock:'注文がたまに失敗するって声が来てます',cdn:'マイページに他人の名前が出たって電話です。かなり怒ってます',apikey:'決済できないってお客さんが怒ってます',inode:'画像のアップロードができないって声が来てます',mail:'会員登録のメールが来ないって問い合わせです',migrate:'注文が固まって失敗するって電話が来ています',ddos:'サイトにつながらないって電話が鳴りっぱなしです',midcert:'Androidで警告が出るって問い合わせが来てます',cloudhost:'ときどき画面が固まるって声があります',autoinc:'注文が全然できないって電話が来ています'};
 const BOSS=['状況どうですか？ 一言だけでも','影響範囲はどのくらい？','原因の見込みはある？','お客さん側にはどう見えてる？','復旧の目処って立ってる？'];
 const EXEC=['まだかかる？ 朝イチの会議で説明しないといけない','SNSでも話題になってるみたい。いつ戻る？','売上への影響はどれくらい？ ざっくりでいい'];
 function say(role,tx,o){const m=Object.assign({id:S.mid++,role,tx,at:S.t},o||{});S.chat.push(m);if(S.chat.length>40)S.chat.shift();dirty('chat','ping','coach');if(m.need){S.stats.pings++;S.nl.pings++;beep(520,.09,.07);setTimeout(()=>beep(520,.09,.07),160)}return m}
@@ -1114,14 +1332,16 @@ function replyText(i){if(!i)return '調査中です。わかり次第共有し�
 function answer(id){const m=S.chat.find(x=>x.id===id);if(!m||!m.need||m.done)return;m.done=1;S.stats.replied++;S.nl.replied++;say('you',replyText(find(m.u)));if(Math.random()<.5)say(m.role,'了解、助かる。引き続きお願い')}
 
 /* incidents */
+const pv=(x,i,k)=>Array.isArray(x)?x[((i.seed>>>(k*3+1))+k)%x.length]:x;
 function spawn(t){const d=T[t];let ttl=d.ttl;let ttlAt=null;
  if(ttl){ttl*=60;if(S.mode==='easy')ttl+=60;if(cw('ttl').some(c=>c.ttl.includes(d.cat)))ttl+=60;ttlAt=S.t+ttl}
  const i={u:S.uid++,t,born:S.t,ttlAt,ttl0:ttl,rev:revealed(t),rev0:revealed(t),st:'act',esc:false,tried:[],mitUntil:0,mitAt:0,seed:(Math.random()*2e9|0)+1,ord:shuffle(d.o.map((_,k)=>k)),how:null,work:null,resAt:null};
- S.inc.push(i);const isNew=!META.seen[t];if(isNew){META.seen[t]=1;saveMeta();S.nl.newT.push(t)}i.nw=isNew;
+ S.inc.push(i);(S.nseen||(S.nseen={}))[t]=1;(S.rseen||(S.rseen={}))[t]=(S.rseen[t]||0)+1;const isNew=!META.seen[t];if(isNew){META.seen[t]=1;saveMeta();S.nl.newT.push(t)}i.nw=isNew;
  addLog(`アラート発報: ${d.al}`,'r');dirty('al','map','coach');beep(880,.12,.09);setTimeout(()=>beep(660,.14,.09),140);return i}
-function pickType(){const tier=Math.min(4,S.night);const act=new Set(live().map(i=>i.t));
- const pool=TKEYS.filter(k=>!T[k].chain&&T[k].tier<=tier&&!isNever(k)&&!act.has(k));if(!pool.length)return null;
- const nw=NTc().w||{};const w=pool.map(k=>(S.wmul[k]||1)*(nw[k]||nw[T[k].cat]||1)*(T[k].tier===tier&&tier>1?1.6:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+function pickType(){const tier=Math.min(4,S.night);const act=new Set(live().map(i=>i.t));const ns=S.nseen||{},rs=S.rseen||{};
+ let pool=TKEYS.filter(k=>!T[k].chain&&T[k].tier<=tier&&!isNever(k)&&!act.has(k));if(!pool.length)return null;
+ const fresh=pool.filter(k=>!ns[k]);if(fresh.length>=2)pool=fresh;
+ const nw=NTc().w||{};const w=pool.map(k=>(S.wmul[k]||1)*(nw[k]||nw[T[k].cat]||1)*(T[k].tier===tier&&tier>1?1.6:1)*(ns[k]?.25:1)/(1+.45*(rs[k]||0)));let r=Math.random()*w.reduce((a,b)=>a+b,0);
  for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}return pool[pool.length-1]}
 function spawnRandom(){const t=pickType();if(t)spawn(t)}
 function freeWork(i){if(i.work&&i.work.s!=null&&S.busy[i.work.s]&&S.busy[i.work.s].u===i.u)S.busy[i.work.s]=null;i.work=null;dirty('staff')}
@@ -1129,7 +1349,7 @@ function resolve(i,how){if(i.st==='res')return;freeWork(i);i.st='res';i.how=how;
  if(how!=='chain'){S.stats.mttr.push(S.t-i.born);S.nl.mttr.push(S.t-i.born);let thx=0;for(const m of S.chat)if(m.u===i.u&&m.need&&!m.done){m.done=1;m.auto=1;thx=1}
   if(thx)say('boss','戻ったみたいだね。ありがとう！');else if(i.p1&&T[i.t].d)say('cs','問い合わせが止まりました。ありがとうございます！')}
  dirty('al','map','sheet','coach')}
-function startNight(){S.t=0;S.inc=[];S.chat=[];S.hist=[];S.q=[];S.pen=S.penNext;S.penNext=0;S.phase='night';
+function startNight(){S.t=0;S.inc=[];S.nseen={};S.chat=[];S.hist=[];S.q=[];S.pen=S.penNext;S.penNext=0;S.phase='night';
  S.busy=Array(Math.max(1,S.staff-S.pen)).fill(null);S.nl={b0:S.budget,fixed:0,dmg:0,chains:0,newT:[],hand:0,pen:0,mttr:[],pings:0,replied:0};
  addLog(`第${S.night}夜 当番開始`,'y');
  const n0=S.night>=5?2:1;S.q.push({at:3});if(n0>1)S.q.push({at:26});
@@ -1226,7 +1446,7 @@ function val(i,m){const M=T[i.t].m,b=M.b,p=M.p,span=Math.abs(p-b);let v=b;
  if(i.resAt!=null&&m>=i.resAt&&i.how!=='chain'){const y=cl01((m-i.resAt)/8);v=v*(1-y)+b*y}
  else if(i.st==='mit'&&i.mitUntil&&m>=i.mitUntil-180)v=(v+b)/2;
  return v+(nz(i.seed,m)-.5)*span*.06}
-const OVC={rps:{spike:4600,webdown:-800,bot:2600,dns:-300,cert:-500},err:{deploy:8,webdown:58,diskfull:40,oom:38,connmax:30,extapi:5,cert:18,dns:12,bot:1.5,slowq:1,cache:2},p95:{spike:900,slowq:1500,cache:900,connmax:2600,link:700,batch:450,leak:250,webdown:4000,bot:300,oom:900}};
+const OVC={rps:{ddos:-700,session:900,spike:4600,webdown:-800,bot:2600,dns:-300,cert:-500},err:{config:30,apikey:6,autoinc:9,storage:3,threads:20,migrate:18,deadlock:3,deploy:8,webdown:58,diskfull:40,oom:38,connmax:30,extapi:5,cert:18,dns:12,bot:1.5,slowq:1,cache:2},p95:{threads:3500,ddos:2200,cloudhost:600,migrate:1800,session:120,replag:200,spike:900,slowq:1500,cache:900,connmax:2600,link:700,batch:450,leak:250,webdown:4000,bot:300,oom:900}};
 function ovVals(m){const o={rps:1200+(nz(7,m)-.5)*160,err:.3+nz(9,m)*.2,p95:180+nz(11,m)*40};
  if(S&&S.inc)for(const i of S.inc){if(m<i.born)continue;let f=cl01((m-i.born)/8);if(i.resAt!=null&&m>=i.resAt)f*=1-cl01((m-i.resAt)/8);else if(i.st==='mit')f*=.3;if(!f)continue;
   for(const k in OVC){const a=OVC[k][i.t];if(a)o[k]+=a*f*(i.esc?1.6:1)}}
@@ -1283,7 +1503,7 @@ function viewHud(){
 
 function alertCard(i){const d=T[i.t],sv=sevOf(i),dm=dmgOf(i),j=jobOf(i);
  const pill=i.st==='mit'?'<span class="pill p-mit">暫定対処中</span>':sv==='crit'?'<span class="pill p-crit">Critical</span>':'<span class="pill p-warn">Warning</span>';
- return `<button class="al ${sv}${urgent(i)?' urg':''}" data-open="${i.u}" data-alu="${i.u}"><div class="top"><svg class="ai" viewBox="0 0 64 64" aria-hidden="true"><use href="#nd-${d.node}"/></svg>${pill}${i.nw?'<span class="pill p-new">NEW</span>':''}${i.work&&i.work.kind!=='phone'&&S.busy[i.work.s]&&S.busy[i.work.s].mg&&!S.busy[i.work.s].mg.res?'<span class="pill p-mg">ミニ作業</span>':''}<span class="an">${d.al}</span></div>
+ return `<button class="al ${sv}${urgent(i)?' urg':''}" data-open="${i.u}" data-alu="${i.u}"><div class="top"><svg class="ai" viewBox="0 0 64 64" aria-hidden="true"><use href="#nd-${d.node}"/><circle cx="49" cy="49" r="15" fill="#0a1222" stroke="#33c6ff" stroke-opacity=".6" stroke-width="1.5"/><use href="#pr-${PRP[i.t]}" x="37" y="37" width="24" height="24"/></svg>${pill}${i.nw?'<span class="pill p-new">NEW</span>':''}${i.work&&i.work.kind!=='phone'&&S.busy[i.work.s]&&S.busy[i.work.s].mg&&!S.busy[i.work.s].mg.res?'<span class="pill p-mg">ミニ作業</span>':''}<span class="an">${d.al}</span></div>
  <div class="nm">${iname(i)}</div>
  <div class="ft"><span><span data-cd="${i.u}">${whenText(i)}</span><br><span class="dm">−${dm}</span> / 時</span><span class="spk" data-spk="${i.u}">${chart(i,false)}</span></div>
  ${j?`<div class="job"><span data-jt="${i.u}">${j.who} · ${j.tx}</span><i class="pb"><b data-jp="${i.u}" style="width:${pct(j.p)}%"></b></i></div>`:''}</button>`}
@@ -1317,13 +1537,14 @@ function viewNight(){const lay=(UI.mw||800)<620?'t':'w';
  </main>
  <div class="dock"><div class="wrap"><div class="staff" id="staff">${staffHtml()}</div><div id="ping">${pingHtml()}</div><div class="coach" id="coach"></div></div></div>`}
 
+const PRP={spike:'wave',webdown:'flame',disk:'logs',diskfull:'full',deploy:'box',leak:'drip',oom:'chipx',slowq:'snail',connmax:'plug',cert:'certx',dns:'sign',bot:'robot',extapi:'card',cache:'snow',batch:'cal',noise:'bell',link:'cable',config:'cfg',session:'cookie',queue:'queue',ntp:'clock',ratelimit:'r429',threads:'hglass',backup:'archive',agent:'dish',storage:'image',replag:'copy',deadlock:'locks',cdn:'globe',apikey:'key',inode:'files',mail:'mail',migrate:'lock',ddos:'flood',midcert:'chain',cloudhost:'cloud',autoinc:'num'};
 function incArt(i){const d=T[i.t],sv=i.st==='res'?'res':sevOf(i);
  const rk=x=>`<g opacity=".55"><rect x="${x}" y="18" width="46" height="90" rx="3" fill="#121c33" stroke="#22314f"/>${[0,1,2,3,4,5].map(k=>`<rect x="${x+5}" y="${24+k*13}" width="36" height="8" rx="1" fill="#0a1222"/><circle cx="${x+36}" cy="${28+k*13}" r="1.6" fill="${(k+x)%3?'#2ed68a':'#33c6ff'}"/>`).join('')}</g>`;
  const fx=sv==='crit'?`<g fill="#3a3f4f">${[0,1,2].map(k=>`<circle class="smk" cx="${222+k*8}" cy="34" r="${9+k*2}" style="animation-delay:${k*.8}s"/>`).join('')}</g><g stroke="#ffd36b" stroke-width="2.5" stroke-linecap="round"><path class="spk" d="M150 40l-10-6M146 58l-12 2M252 70l12 4"/><path class="spk" style="animation-delay:.17s" d="M254 44l11-7M150 76l-10 6"/></g>`
   :sv==='warn'?`<g stroke="#ffb21f" stroke-width="2.5" stroke-linecap="round" class="spk"><path d="M148 46l-9-4M254 52l10-3"/></g>`
   :sv==='mit'?`<ellipse class="shd" cx="200" cy="58" rx="58" ry="50" fill="#5b9dff" fill-opacity=".12" stroke="#a9c9ff" stroke-width="2" stroke-dasharray="6 5"/>`
   :`<g class="ok"><circle cx="246" cy="30" r="13" fill="#2ed68a"/><path d="M240 30l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
- return `<div class="iart s-${sv}"><svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="120" fill="url(#ia-bg)"/><g stroke="#33c6ff" stroke-opacity=".1">${[-4,-3,-2,-1,0,1,2,3,4].map(k=>`<path d="M${200+k*30} 100L${200+k*80} 120"/>`).join('')}<path d="M0 100H400M0 108H400"/></g>${rk(22)}${rk(76)}${rk(278)}${rk(332)}<circle class="halo" cx="200" cy="60" r="70" fill="url(#ia-${sv})"/><ellipse cx="200" cy="104" rx="46" ry="6" fill="#000" opacity=".5"/><g class="obj"><use href="#nd-${d.node}" x="158" y="14" width="84" height="84"/></g>${fx}${i.rev||i.st==='res'?'':'<text class="q" x="238" y="40">?</text>'}</svg><span class="itag">${NODES[d.node]}</span></div>`}
+ return `<div class="iart s-${sv}"><svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="120" fill="url(#ia-bg)"/><g stroke="#33c6ff" stroke-opacity=".1">${[-4,-3,-2,-1,0,1,2,3,4].map(k=>`<path d="M${200+k*30} 100L${200+k*80} 120"/>`).join('')}<path d="M0 100H400M0 108H400"/></g>${rk(22)}${rk(76)}${rk(278)}${rk(332)}<circle class="halo" cx="200" cy="60" r="70" fill="url(#ia-${sv})"/><ellipse cx="200" cy="104" rx="46" ry="6" fill="#000" opacity=".5"/><g class="obj"><use href="#nd-${d.node}" x="158" y="14" width="84" height="84"/></g><g class="prp"><circle cx="110" cy="62" r="29" fill="#0a1222" fill-opacity=".78" stroke="${{crit:'#ff4d6a',warn:'#ffb21f',mit:'#a9c9ff',res:'#2ed68a'}[sv]}" stroke-opacity=".7" stroke-width="2"/><use href="#pr-${PRP[i.t]}" x="88" y="40" width="44" height="44"/></g>${fx}${i.rev||i.st==='res'?'':'<text class="q" x="238" y="40">?</text>'}</svg><span class="itag">${NODES[d.node]}</span></div>`}
 function viewSheet(){const i=find(UI.open);if(!i)return '';const d=T[i.t],m=d.m,cur=val(i,S.t),j=jobOf(i);
  const res=UI.res&&UI.res.u===i.u?UI.res:null;
  let out='';
@@ -1340,7 +1561,7 @@ function viewSheet(){const i=find(UI.open);if(!i)return '';const d=T[i.t],m=d.m,
  ${incArt(i)}<div class="chart"><div class="cl"><span>${m.l} · 直近40分</span><b id="scur">${fmt(cur,m)}</b></div><div id="sch">${chart(i,true)}</div><div class="cl"><span>破線: アラートの閾値 ${fmt(m.thr,m)}</span><span>${NODES[d.node]}</span></div></div>
  <p class="sym">${d.sym}</p>${out}
  ${j?`<div class="box job2"><h3>${j.who}が作業中</h3><div class="jl"><span>${j.tx}</span><b class="num" id="sjl">あと${mins(j.left)}</b></div><i class="pb big"><b id="sjp" style="width:${pct(j.p)}%"></b></i>${mgHtml(i)}</div>`:''}
- ${i.rev?`<div class="box"><h3>調査でわかったこと</h3><ul class="clues">${d.cl.map(c=>`<li>${c}</li>`).join('')}</ul>${S.mode==='easy'?`<p class="mi">見立て：${d.why}</p>`:''}</div>`:`<div class="box"><h3>まだ原因がわからない</h3><p class="note" style="margin:0 0 10px">ログやグラフを調べると、原因の手がかりが出ます。調べずに対処を選ぶこともできますが、当てずっぽうです。</p><button class="btn pri" data-inv="${i.u}"${lock?' disabled':''}>調べる（${dur('inv',1,i)}分${has('logs')?' · ログ集約':''}）</button></div>`}
+ ${i.rev?`<div class="box"><h3>調査でわかったこと</h3><ul class="clues">${d.cl.map((c,k)=>`<li>${pv(c,i,k)}</li>`).join('')}</ul>${S.mode==='easy'?`<p class="mi">見立て：${d.why}</p>`:''}</div>`:`<div class="box"><h3>まだ原因がわからない</h3><p class="note" style="margin:0 0 10px">ログやグラフを調べると、原因の手がかりが出ます。調べずに対処を選ぶこともできますが、当てずっぽうです。</p><button class="btn pri" data-inv="${i.u}"${lock?' disabled':''}>調べる（${dur('inv',1,i)}分${has('logs')?' · ログ集約':''}）</button></div>`}
  ${opts}${terms}</div></div>`}
 
 function viewDawn(){const N=S.nl;const L=S.inc;const mt=N.mttr.length?Math.round(N.mttr.reduce((a,b)=>a+b,0)/N.mttr.length):0;
@@ -1375,7 +1596,7 @@ function viewReward(){const nt=NTc();return `<div class="wrap scr"><p class="lea
  ${S.cards.length?`<div><p class="note">持っているカード</p><div class="deck">${S.cards.map(k=>`<span>${C[k].n}</span>`).join('')}</div></div>`:''}</div>`}
 
 function viewEvent(){const e=EV.find(x=>x.id===S.ev);return `<div class="wrap scr"><p class="lead">朝 9:00 · 帰る前にひとつ</p><h1>相談が来た</h1><div class="ev"><span class="who">${e.who}</span><q>${e.q}</q><div class="ch"><button data-ev="a"><b>${e.a.t}</b><span>${e.a.s}</span></button><button data-ev="b"><b>${e.b.t}</b><span>${e.b.s}</span></button></div></div></div>`}
-function viewEnd(won){const top=Object.entries(S.stats.dmg).sort((a,b)=>b[1]-a[1]).slice(0,3);const tips={spike:'オートスケーリング',deploy:'カナリアリリース',disk:'ログローテーション標準化',cert:'証明書の自動更新',bot:'WAF',slowq:'DB監視',connmax:'DBレプリカ',webdown:'Web冗長化',diskfull:'ログローテーション標準化',oom:'インフラ監視',leak:'インフラ監視',dns:'外形監視',extapi:'サーキットブレーカー',cache:'キャッシュ冗長化',batch:'ジョブの重複起動防止',link:'冗長回線'};
+function viewEnd(won){const top=Object.entries(S.stats.dmg).sort((a,b)=>b[1]-a[1]).slice(0,3);const tips={spike:'オートスケーリング',deploy:'カナリアリリース',disk:'ログローテーション標準化',cert:'証明書の自動更新',bot:'WAF',slowq:'DB監視',connmax:'DBレプリカ',webdown:'Web冗長化',diskfull:'ログローテーション標準化',oom:'インフラ監視',leak:'インフラ監視',dns:'外形監視',extapi:'サーキットブレーカー',cache:'キャッシュ冗長化',batch:'ジョブの重複起動防止',link:'冗長回線',config:'カナリアリリース',session:'APM',queue:'APM',ntp:'インフラ監視',ratelimit:'サーキットブレーカー',threads:'APM',backup:'DB監視',agent:'インフラ監視',storage:'外形監視',replag:'DB監視',deadlock:'DB監視',cdn:'外形監視',apikey:'外形監視',inode:'インフラ監視',mail:'外形監視',migrate:'DB監視',ddos:'冗長回線',midcert:'外形監視',cloudhost:'Web冗長化',autoinc:'DB監視'};
  const M=S.stats.mttr,mt=M.length?Math.round(M.reduce((a,b)=>a+b,0)/M.length):0;
  return `<div class="wrap scr"><p class="lead">${won?'7夜を完走':'SLO違反'}</p><h1>${won?(S.mode==='easy'?'見習い卒業。サービスは守られた':'あなたの当番で、サービスは守られた'):`第${S.night}夜、エラーバジェットが尽きた`}</h1>
  ${rankHtml(won)}
@@ -1396,7 +1617,7 @@ function viewModal(){if(!UI.modal)return '';let body='';
   <div class="sr"><div><b>音</b><span>アラートや解決の音</span></div>${sg('snd',[[true,'あり'],[false,'なし']])}</div></div>`}
  else{const tab=UI.tab;
   const inc=TKEYS.map(k=>{const d=T[k];if(!META.seen[k])return `<div class="lk"><b>？？？</b>まだ出会っていない障害${d.chain?'（放置すると現れる）':''}</div>`;const fx=d.o.find(o=>o.k==='fix');
-   return `<div><b>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${d.sym}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
+   return `<div><b class="cxh"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#pr-${PRP[k]}"/></svg>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${d.sym}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
   const gl=Object.entries(G).map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('');
   const cd=Object.keys(C).map(k=>META.cards[k]?`<div><b>${C[k].n}</b>${C[k].d}</div>`:`<div class="lk"><b>？？？</b>${KN[C[k].k]}のカード</div>`).join('');
   body=`<h2 style="margin:0">図鑑</h2><div class="tabs"><button class="${tab==='inc'?'on':''}" data-tab="inc">障害 ${Object.keys(META.seen).length}/${TKEYS.length}</button><button class="${tab==='gl'?'on':''}" data-tab="gl">用語 ${Object.keys(G).length}</button><button class="${tab==='cd'?'on':''}" data-tab="cd">カード ${Object.keys(META.cards).length}/${Object.keys(C).length}</button></div><div class="cx">${tab==='inc'?inc:tab==='gl'?gl:cd}</div>`}
@@ -1442,23 +1663,43 @@ function toast(m,c){const t=document.getElementById('toast');if(!t)return;t.inne
 
 /* ---------- mini tasks while waiting ---------- */
 const LOGL={
-spike:'WARN  nginx upstream slow  rps=5800 (usual 1200)',
+spike:['WARN  nginx upstream slow  rps=5800 (usual 1200)','WARN  lb: active connections 41,200 (usual 8,000)','WARN  web-02 cpu 96%  request queue 1,840'],
 webdown:'ERROR lb: all backends unhealthy  web-01..04 health check failed',
 disk:'WARN  disk /var/log 92% used  app.log 38GB, never rotated',
 diskfull:'ERROR write failed: No space left on device  /var/log/app.log',
-deploy:'ERROR v2.13.3 NullPointerException at CartService.apply  (released 5 min ago)',
+deploy:['ERROR v2.13.3 NullPointerException at CartService.apply  (released 5 min ago)','ERROR v2.13.3 TypeError: undefined is not a function  checkout.js:212','ERROR v2.13.3 500 POST /api/orders  KeyError coupon_code'],
 leak:'WARN  heap used 88% → 91% → 94%  rising since 3 days ago',
 oom:'ERROR kernel: Out of memory: Killed process 4121 (java)',
 slowq:'WARN  slow query 4.2s  SELECT * FROM orders WHERE user_id=?  full scan',
 connmax:'ERROR db: too many clients already  (max_connections=100)',
-cert:'ERROR TLS handshake failed: certificate has expired',
+cert:['ERROR TLS handshake failed: certificate has expired','ERROR x509: certificate expired at 00:00:00 JST  shop.example.jp'],
 dns:'WARN  dns: shop A record changed 22:41  → 203.0.113.99 (expected 198.51.100.10)',
-bot:'WARN  POST /login 401  9,400/min from same IP, same User-Agent',
+bot:['WARN  POST /login 401  9,400/min from same IP, same User-Agent','WARN  POST /login 401  52,000 accounts tried from 40 IPs in 10 min'],
 extapi:'ERROR payment-gw: timeout after 30s  POST /v1/charges',
 cache:'WARN  cache hit ratio 92% → 3%  redis restarted 23:10',
 batch:'WARN  batch daily-agg started pid=812  (already running pid=640)',
 noise:'INFO  alert CPU>70% fired 214 times in 1h  all auto-resolved',
-link:'WARN  route via ISP-A: packet loss 18%  osaka edge'};
+link:'WARN  route via ISP-A: packet loss 18%  osaka edge',
+config:'ERROR app: connection refused db-primary:5433  (config pushed 23:20)',
+session:'WARN  session not found sid=8f2a… on web-03  (created on web-01)',
+queue:'ERROR worker: parse error msg_id=77812  restarting (attempt 42)',
+ntp:'WARN  token rejected: issued in the future (+301s)  host=app-03',
+ratelimit:'WARN  payment-gw 429 rate limited  retry 1/3 immediately',
+threads:'WARN  worker pool exhausted 200/200  waiting on recommend-api (avg 58s)',
+backup:'ERROR backup: write failed  /backup 100% used  (90 days kept)',
+agent:'ERROR monitor-agent v7.2 crashed: config key "endpoint" not found',
+storage:'ERROR GET /images/item_1203.jpg 403 AccessDenied  (policy updated 22:50)',
+replag:'WARN  replica-1 lag 840s  long query running 61min (user=report)',
+deadlock:'ERROR Deadlock found when trying to get lock; try restarting transaction',
+cdn:'WARN  cdn: /mypage served from cache  X-Cache: HIT  (rule changed 22:30)',
+apikey:'ERROR payment-gw 401 Unauthorized: API key expired at 00:00',
+inode:'ERROR mkstemp failed: No space left on device  (df 61% used, inodes 100%)',
+mail:'WARN  smtp 550 5.7.26 rejected: SPF check failed  (sender mail-new)',
+migrate:'WARN  Waiting for table metadata lock  ALTER TABLE orders …  (52 waiting)',
+ddos:'WARN  edge: inbound 9.6Gbps (limit 10)  UDP flood from 31,000 IPs',
+midcert:'WARN  ssl: unable to get local issuer certificate  (client: Android 7)',
+cloudhost:'WARN  cloud: instance web-02 scheduled for retirement  (host degraded)',
+autoinc:'ERROR Out of range value for column "id"  (orders, INT max 2147483647)'};
 const NOISE=['INFO  GET /healthz 200 2ms','INFO  cron backup-users finished in 41s','INFO  user 1832 logged in','DEBUG cache set key=top:ranking ttl=300','INFO  GET /static/app.css 304','WARN  deprecated param "sort" used by app v3.1','INFO  worker-3 heartbeat ok','INFO  mail queue: 12 sent, 0 failed','INFO  autoscaler: no change (cpu 41%)','WARN  image resize took 1.2s thumb_8812.jpg','INFO  ntp sync ok offset 0.002s','INFO  GET /api/items?page=2 200 38ms'];
 const STEPS={
 spike:['オートスケールの上限を確認する','Webサーバーを4台→8台に増やす','p95が下がったか確かめる'],
@@ -1477,10 +1718,30 @@ extapi:['失敗が決済会社側か確かめる','サーキットブレーカ�
 cache:['入口を少し絞る','人気ページからキャッシュを温める','ヒット率が戻ったら絞りを外す'],
 batch:['重複して動いている方を見つける','重複した方を止める','重複起動防止を入れる'],
 noise:['過去1時間の鳴り方を見る','閾値を85%・5分継続に変える','本当に高い時だけ鳴るか確かめる'],
-link:['どの経路でロスが出ているか調べる','ISP-B 経由に切り替える','西日本の表示速度を確かめる']};
+link:['どの経路でロスが出ているか調べる','ISP-B 経由に切り替える','西日本の表示速度を確かめる'],
+config:['いつ何を変えたか作業記録を見る','前の設定ファイルに戻す','1台ずつ再起動して緑か確かめる'],
+session:['ログイン状態の置き場所を確かめる','共有のキャッシュに置く設定にする','ログインが続くか確かめる'],
+queue:['ワーカーが落ちる原因の1件を特定する','その1件を隔離用の列によける','ワーカーを再開して列が減るか確かめる'],
+ntp:['時計がずれている台を特定する','NTPを直して時刻を合わせる','時計のずれを監視に入れる'],
+ratelimit:['決済会社との上限を確かめる','やり直しの間隔を少しずつ空ける設定にする','429が減ったか確かめる'],
+threads:['ワーカーが何を待っているか調べる','遅いAPIに2秒のタイムアウトを入れる','ページの表示時間を確かめる'],
+backup:['失敗の理由を確かめる','古いバックアップを整理する','取り直して成功を確かめる'],
+agent:['データが途切れた台を洗い出す','エージェントを前の版に戻す','データ途切れのアラートを足す'],
+storage:['どこがアクセスを拒否しているか確かめる','商品画像のフォルダだけ公開に戻す','画像が出るか確かめる'],
+replag:['写しがどれだけ遅れているか確かめる','重い集計を止めて専用の写しに移す','遅れがゼロに戻るか確かめる'],
+deadlock:['どの処理どうしがぶつかっているか調べる','新しい処理を機能フラグで止める','デッドロックが止まったか確かめる'],
+cdn:['いつ何の設定を変えたか確かめる','マイページを使い回しの対象から外す','CDNのキャッシュを全部消す'],
+apikey:['エラーの種類を確かめる','新しいAPIキーを発行する','保管庫で差し替えて決済を試す'],
+inode:['容量とファイル数の両方を確かめる','古い一時ファイルを消す','定期の掃除を直す'],
+mail:['拒否の理由を確かめる','SPFに新しい送信サービスを書き足す','届くようになったか確かめる'],
+migrate:['鍵をかけている処理を見つける','表の変更を中断する','注文が流れるか確かめる'],
+ddos:['通信の量と出どころを確かめる','DDoS対策サービスに切り替える','サイトの表示を確かめる'],
+midcert:['どの端末で警告が出るか確かめる','中間証明書を含めて入れ直す','古い端末で鍵マークを確かめる'],
+cloudhost:['クラウド会社の通知を確かめる','web-02 を振り分けから外す','停止→起動で別の物理サーバーへ移す'],
+autoinc:['エラーの出ている列を特定する','列の型をBIGINTに変える','注文が入るか確かめる']};
 let MG_OK=.65;const MG_PEN=()=>S.mode==='easy'?3:5;
 function mgMake(i,kind,k,d){if(d<3)return null;
- if(kind==='inv'){const pool=shuffle(NOISE.slice()).slice(0,3),ln=shuffle([LOGL[i.t],...pool]);return {kind,lines:ln,ans:ln.indexOf(LOGL[i.t]),res:null}}
+ if(kind==='inv'){const pool=shuffle(NOISE.slice()).slice(0,3),lg=pv(LOGL[i.t],i,7),ln=shuffle([lg,...pool]);return {kind,lines:ln,ans:ln.indexOf(lg),res:null}}
  const o=T[i.t].o[k];const st=o.k==='fix'&&STEPS[i.t]?STEPS[i.t]:['いまの数値をメモする',o.t.replace(/（.*?）/g,''),'グラフで効き目を確かめる'];
  let ord;do{ord=shuffle([0,1,2])}while(ord.join()==='0,1,2');return {kind,steps:st,ord,got:[],res:null}}
 function mgPick(u,x){const i=find(u);if(!i||!i.work||i.work.kind==='phone')return;const b=S.busy[i.work.s];if(!b||!b.mg||b.mg.res)return;const g=b.mg;
