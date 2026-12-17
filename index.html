@@ -841,7 +841,7 @@ connmax:{n:'DB接続数が上限',cat:'db',node:'db',d:6,ttl:0,chain:1,
 cert:{n:'SSL証明書の期限切れ',cat:'edge',node:'lb',d:5,ttl:0,tier:1,
  al:'Synthetic · HTTPS 証明書エラー',sym:'ブラウザに「この接続ではプライバシーが保護されません」と出る。',
  m:{l:'外形監視の成功率',u:'%',b:100,p:0,thr:95,sh:'drop'},
- cl:['証明書の有効期限: 今日 0:00 まで',['更新案内のメールが、異動した人の宛先に届いていた','更新案内のメールが、迷惑メールフォルダに入っていた','更新の担当者が休暇中で、引き継ぎ表に載っていなかった'],'サーバー自体は正常に動いている'],
+ cl:['証明書の有効期限: 今日 {t0} まで',['更新案内のメールが、異動した人の宛先に届いていた','更新案内のメールが、迷惑メールフォルダに入っていた','更新の担当者が休暇中で、引き継ぎ表に載っていなかった'],'サーバー自体は正常に動いている'],
  why:'期限切れ。新しい証明書に入れ替え、ロードバランサーに読み込ませます。',
  o:[{t:'証明書を更新し、ロードバランサーに再読込',k:'fix',c:2,w:'新しい証明書に入れ替え。外形監視が全拠点で緑に戻りました。'},
  {t:'サーバーを再起動',k:'bad',c:1,w:'期限切れの証明書がそのまま読み込まれただけでした。'},
@@ -850,7 +850,7 @@ cert:{n:'SSL証明書の期限切れ',cat:'edge',node:'lb',d:5,ttl:0,tier:1,
 dns:{n:'DNS設定ミス',cat:'edge',node:'dns',d:4,ttl:3,tier:3,
  al:'Synthetic · 名前解決エラー（一部拠点）',sym:'一部の人だけ繋がらない。社内からは普通に見える。',
  m:{l:'外形監視の成功率',u:'%',b:100,p:55,thr:95,sh:'drop'},
- cl:['23:10 に DNS レコードを変更した作業記録','新しいIPアドレスが1桁違う（…0.113.42 のはずが …0.113.24）','TTL 3600秒: 古い情報を覚えている人はまだ繋がる'],
+ cl:['{t-20} に DNS レコードを変更した作業記録','新しいIPアドレスが1桁違う（…0.113.42 のはずが …0.113.24）','TTL 3600秒: 古い情報を覚えている人はまだ繋がる'],
  why:'住所録（DNS）の書き間違い。正しく戻せば、覚えていた情報が切れた人から順に直ります。',
  o:[{t:'DNSレコードを正しいIPに戻す',k:'fix',c:1,w:'正しい住所に戻しました。TTLが切れた人から順に繋がるようになります。'},
  {t:'サーバーを再起動',k:'bad',c:1,w:'サーバーは元気です。お客さんが間違った住所に向かっています。'},
@@ -877,14 +877,14 @@ extapi:{n:'決済だけ失敗',cat:'app',node:'pay',d:3,ttl:4,tier:3,
 cache:{n:'キャッシュ全消え',cat:'db',node:'cache',d:4,ttl:3,tier:3,next:'connmax',
  al:'Cache hit rate 95% → 3%',sym:'キャッシュサーバーが再起動。直後からDBが悲鳴を上げている。',
  m:{l:'キャッシュヒット率',u:'%',b:95,p:3,thr:80,sh:'drop'},
- cl:[['cache-01 がメモリ上限で自動再起動（1:05）','cache-01 が載っているサーバーが停止し、空の状態で自動復旧（1:05）'],'ヒット率ほぼゼロ。全部の問い合わせがDBへ','DBのCPUが急上昇中'],
+ cl:[['cache-01 がメモリ上限で自動再起動（{t-3}）','cache-01 が載っているサーバーが停止し、空の状態で自動復旧（{t-3}）'],'ヒット率ほぼゼロ。全部の問い合わせがDBへ','DBのCPUが急上昇中'],
  why:'キャッシュは「よく聞かれる答えのメモ」。消えたメモを温め直す間、入口を少し絞ります。',
  o:[{t:'入口を少し絞り、人気ページからキャッシュを温める',k:'fix',c:1,w:'ヒット率は30分で90%に。DBも落ち着きました。'},
  {t:'DBを再起動',k:'bad',c:1,w:'再起動後も全員がDBに来るので、すぐまた真っ赤です。'},
  {t:'キャッシュを使わない設定にする',k:'bad',c:1,w:'すべてがDB行きになり、さらに悪化しました。'}],
  tm:['キャッシュ','ヒット率']},
 batch:{n:'深夜バッチの暴走',cat:'db',node:'batch',d:2,ttl:4,tier:3,
- al:'DB IO wait 高止まり · 2:00〜',sym:'毎晩の集計処理が終わらず、朝まで走りそう。',
+ al:'DB IO wait 高止まり · 30分以上',sym:'毎晩の集計処理が終わらず、朝まで走りそう。',
  m:{l:'DBのIO待ち',u:'%',b:5,p:70,thr:40,sh:'step'},
  cl:['集計バッチが2つ同時に動いている（前日の分が残っていた）','cron に重複起動を防ぐ仕組みがない','2つが同じ表を取り合っている'],
  why:'同じ処理が2つ同時に走って取り合い。古い方を止めます。',
@@ -911,9 +911,9 @@ link:{n:'回線のパケットロス',cat:'edge',node:'net',d:3,ttl:4,tier:4,
  {t:'Webサーバーを増やす',k:'bad',c:1,w:'遅いのは途中の道でした。サーバーを増やしても変わりません。'}],
  tm:['パケットロス','冗長化']},
 config:{n:'設定ミスで起動できない',cat:'app',node:'app',d:4,ttl:3,tier:1,
- al:'AppStartFailed · 3/4台',sym:'23:20の設定変更のあと、アプリが立ち上がらない台が出てきた。',
+ al:'AppStartFailed · 3/4台',sym:'{t-10}の設定変更のあと、アプリが立ち上がらない台が出てきた。',
  m:{l:'ヘルスチェック成功率',u:'%',b:100,p:25,thr:90,sh:'drop'},
- cl:['23:20 に接続先の設定ファイル（app.yaml）を全台に配った',['ログ: could not connect to db-primary:5433（正しくは 5432）','ログ: unknown host db-primay（正しくは db-primary）','ログ: invalid value "30s " for timeout（末尾に空白）'],'設定を配る前の1台だけは正常に動いている'],
+ cl:['{t-10} に接続先の設定ファイル（app.yaml）を全台に配った',['ログ: could not connect to db-primary:5433（正しくは 5432）','ログ: unknown host db-primay（正しくは db-primary）','ログ: invalid value "30s " for timeout（末尾に空白）'],'設定を配る前の1台だけは正常に動いている'],
  why:'設定の変更もリリースと同じ「変更」。まず前の設定に戻すのが早道です。',
  o:[{t:'前の設定ファイルに戻し、1台ずつ再起動',k:'fix',c:1,w:'正しい設定で4台とも起動。ヘルスチェックが緑に戻りました。'},
  {t:'アプリを全台いっせいに再起動',k:'bad',c:1,w:'同じ間違った設定を読み直しただけ。動いていた1台まで止まりました。'},
@@ -932,7 +932,7 @@ session:{n:'ログインがすぐ切れる',cat:'app',node:'lb',d:2,ttl:4,tier:1
 queue:{n:'後回しの処理が詰まる',cat:'app',node:'batch',d:2,ttl:4,tier:2,
  al:'Queue depth 48,000 · 増加中',sym:'注文は通るのに「確認メールが来ない」「ポイントが付かない」と問い合わせ。',
  m:{l:'キューにたまった件数',u:'件',b:30,p:48000,thr:5000,sh:'rise'},
- cl:['注文のあとの処理（メール・ポイント）は、順番待ちの列（キュー）で後回しにしている','列から取り出す係（ワーカー）が 22:05 から全部止まっている',['ワーカーのログ: 壊れたデータ1件で落ち、再起動のたびに同じ1件でまた落ちる','ワーカーのログ: 絵文字入りの住所1件を読めずに落ち、同じ1件で落ち続けている']],
+ cl:['注文のあとの処理（メール・ポイント）は、順番待ちの列（キュー）で後回しにしている','列から取り出す係（ワーカー）が {t-40} から全部止まっている',['ワーカーのログ: 壊れたデータ1件で落ち、再起動のたびに同じ1件でまた落ちる','ワーカーのログ: 絵文字入りの住所1件を読めずに落ち、同じ1件で落ち続けている']],
  why:'1件の不良データで列全体が止まっている。その1件だけ脇によけて、係を再開します。',
  o:[{t:'不良データを隔離用の列（DLQ）によけて、ワーカーを再開',k:'fix',c:1,w:'ワーカーが動き出し、たまった4万8千件は40分で流れきりました。'},
  {t:'ワーカーを再起動する',k:'bad',c:1,w:'同じ1件を読んで、3秒でまた落ちました。'},
@@ -976,7 +976,7 @@ backup:{n:'バックアップの失敗',cat:'db',node:'batch',d:1,ttl:4,tier:2,
  {t:'明日の日中に回す',k:'bad',c:1,w:'バックアップのない夜がもう1日。何も起きなかったのは運が良かっただけです。'}],
  tm:['バックアップ','RPO']},
 agent:{n:'監視が黙り込む',cat:'mon',node:'mon',d:1,ttl:4,tier:2,
- al:'NoData · 12台からデータなし',sym:'グラフが23:00からぷっつり途切れている。アラートは1件も鳴っていない。',
+ al:'NoData · 12台からデータなし',sym:'グラフが{t-15}からぷっつり途切れている。アラートは1件も鳴っていない。',
  m:{l:'データが届いている台数',u:'台',b:24,p:12,thr:22,sh:'drop'},
  cl:['途切れたのは、監視エージェントが自動更新された12台','新しい版のエージェントが起動に失敗している','「データが来ない」こと自体を知らせるアラートがない'],
  why:'見張りが止まると、障害が起きても気づけない。エージェントを戻し、沈黙でも鳴るようにします。',
@@ -987,7 +987,7 @@ agent:{n:'監視が黙り込む',cat:'mon',node:'mon',d:1,ttl:4,tier:2,
 storage:{n:'商品画像が出ない',cat:'app',node:'web',d:3,ttl:3,tier:2,
  al:'Images 403 · 商品画像',sym:'商品画像が全部灰色の四角になっている。文字は普通に出る。',
  m:{l:'画像の表示エラー',u:'%',b:0,p:100,thr:5,sh:'step'},
- cl:['画像の置き場（ストレージ）が「アクセス拒否」を返している',['22:50 にセキュリティ担当が保管場所の権限を一括で締めた','22:50 に保管場所の設定をテンプレートで上書きした'],'そのとき商品画像のフォルダまで「非公開」になった'],
+ cl:['画像の置き場（ストレージ）が「アクセス拒否」を返している',['{t-10} にセキュリティ担当が保管場所の権限を一括で締めた','{t-10} に保管場所の設定をテンプレートで上書きした'],'そのとき商品画像のフォルダまで「非公開」になった'],
  why:'権限を締めすぎた。商品画像のフォルダだけ公開読み取りに戻し、担当者と共有します。',
  o:[{t:'商品画像のフォルダだけ公開読み取りに戻す',k:'fix',c:1,w:'画像が戻りました。担当者にも経緯を共有しました。'},
  {t:'保管場所を丸ごと公開に戻す',k:'bad',c:1,w:'画像は出ましたが、非公開の書類まで見える状態に。慌てて戻しました。'},
@@ -1014,16 +1014,16 @@ deadlock:{n:'処理どうしの取り合い',cat:'db',node:'db',d:3,ttl:3,tier:3
 cdn:{n:'他人のページが見える',cat:'edge',node:'web',d:5,ttl:3,tier:3,
  al:'CS: 他人の名前が表示される',sym:'「マイページに知らない人の名前と住所が出た」と問い合わせ。',
  m:{l:'マイページの使い回し配信',u:'%',b:0,p:64,thr:1,sh:'step'},
- cl:[['22:30 にCDN（配信の中継所）の設定を変えた','22:30 にCDNの設定を新しいテンプレートに置き換えた'],'その変更で、マイページまで「全員に同じ内容を配る」対象になった','最初に開いた人のページが、他の人にも配られている'],
+ cl:[['{t-10} にCDN（配信の中継所）の設定を変えた','{t-10} にCDNの設定を新しいテンプレートに置き換えた'],'その変更で、マイページまで「全員に同じ内容を配る」対象になった','最初に開いた人のページが、他の人にも配られている'],
  why:'個人のページを使い回しの対象にしてしまった。対象から外し、配った分を全部消します。急ぎです。',
  o:[{t:'マイページを対象から外し、CDNのキャッシュを全部消す',k:'fix',c:1,w:'他人のページは出なくなりました。明日、影響範囲を調べて報告します。'},
  {t:'マイページを一時的に閉じる',k:'stop',c:1,w:'漏れは止まりました。お客さんはマイページを使えません。'},
  {t:'Webサーバーを再起動',k:'bad',c:1,w:'配っているのは手前の中継所でした。漏れは続いています。'}],
  tm:['CDN','キャッシュ','個人情報']},
 apikey:{n:'決済の鍵が切れる',cat:'app',node:'pay',d:4,ttl:0,tier:3,
- al:'payment-api 401 Unauthorized',sym:'0:00ちょうどから、決済が全件失敗している。',
+ al:'payment-api 401 Unauthorized',sym:'{t0}から、決済が全件失敗している。',
  m:{l:'決済の成功率',u:'%',b:99,p:0,thr:95,sh:'drop'},
- cl:['決済会社から返ってくるのは「認証エラー」','決済会社のAPIキーの有効期限が今日の0:00',['期限の案内メールは、退職した人の宛先に届いていた','期限の案内は、管理画面にだけ表示されていた']],
+ cl:['決済会社から返ってくるのは「認証エラー」','決済会社のAPIキーの有効期限が今日の{t0}',['期限の案内メールは、退職した人の宛先に届いていた','期限の案内は、管理画面にだけ表示されていた']],
  why:'鍵の期限切れ。新しい鍵を発行して差し替えます。',
  o:[{t:'新しいAPIキーを発行し、秘密情報の保管庫で差し替える',k:'fix',c:1,w:'決済が通るように。期限の30日前に知らせる設定も入れました。'},
  {t:'決済会社に障害か問い合わせる',k:'bad',c:1,w:'「当社は正常です」との返事。30分たっただけでした。'},
@@ -1048,7 +1048,7 @@ mail:{n:'確認メールが届かない',cat:'app',node:'app',d:2,ttl:4,tier:3,
  {t:'全員にメールを送り直す',k:'bad',c:1,w:'同じ理由で拒否され、迷惑メールとしての評価がさらに下がりました。'}],
  tm:['SPF','DNS']},
 migrate:{n:'表の変更で注文が止まる',cat:'db',node:'db',d:4,ttl:3,tier:3,next:'connmax',
- al:'DB lock wait · orders',sym:'23:30のリリースから、注文が数十秒待たされたあと失敗する。',
+ al:'DB lock wait · orders',sym:'{t-10}のリリースから、注文が数十秒待たされたあと失敗する。',
  m:{l:'鍵の空き待ち',u:'件',b:0,p:320,thr:50,sh:'rise'},
  cl:[['リリースと一緒に、注文の表に列を足す変更（ALTER TABLE）が走った','リリースと一緒に、注文の表に目次（インデックス）を足す変更が走った'],'800万行の表を変える間、表全体に鍵がかかっている','終わるまで、あと2時間かかる見込み'],
  why:'大きな表の変更が鍵をかけ続けている。いったん止めて、表を止めないやり方で日中にやり直します。',
@@ -1102,7 +1102,7 @@ const C={
 apm:{n:'APM',k:'mon',d:'アプリと混雑の障害は、起きた瞬間に原因まで見える。',reveal:['app','traffic'],tm:'APM'},
 infra:{n:'インフラ監視',k:'mon',d:'サーバーの障害は原因まで見え、悪化までの時間が1時間のびる。',reveal:['server'],ttl:['server'],tm:'閾値'},
 dbmon:{n:'DB監視',k:'mon',d:'DBの障害は、起きた瞬間に原因まで見える（スロークエリを可視化）。',reveal:['db'],tm:'スロークエリ'},
-synth:{n:'外形監視',k:'mon',d:'証明書・DNS・回線の障害は、起きた瞬間に原因まで見える。',reveal:['edge'],tm:'外形監視'},
+synth:{n:'外形監視',k:'mon',d:'証明書・DNS・回線・CDNの障害は、起きた瞬間に原因まで見える。',reveal:['edge'],tm:'外形監視'},
 logs:{n:'ログ集約',k:'mon',d:'「調べる」が15分から5分で終わる。',free:1,tm:'ログ集約'},
 webha:{r:1,n:'Web冗長化',k:'red',d:'混雑・攻撃の被害が半分になる。',mul:{traffic:.5},tm:'冗長化'},
 dbha:{r:1,n:'DBレプリカ',k:'red',d:'DBの障害の被害が半分になる（自動フェイルオーバー付き）。',mul:{db:.5},tm:'フェイルオーバー'},
@@ -1127,12 +1127,12 @@ pm:{n:'ポストモーテム文化',k:'ppl',d:'エラーバジェットの上限
 const KN={mon:'監視',red:'冗長化',auto:'自動化',ppl:'人とプロセス',rest:'休む'};
 const COMBO={
 obs:{n:'オブザーバビリティ',need:['logs','apm'],d:'「調べる」が1分で終わる。'},
-heal:{n:'自己修復',need:['selfheal','infra'],d:'サーバーの障害（ディスク・メモリ）は、30分で自動で直る。'},
-rollback:{n:'自動ロールバック',need:['selfheal','apm'],d:'アプリの障害（リリース不具合・決済）は、30分で自動で直る。'},
+heal:{n:'自己修復',need:['selfheal','infra'],d:'サーバーの障害（ディスク・メモリ・時計ずれ・クラウドの不調など）は、30分で自動で直る。'},
+rollback:{n:'自動ロールバック',need:['selfheal','apm'],d:'アプリの障害（リリース不具合・設定ミス・決済・メールなど）は、30分で自動で直る。'},
 elastic:{n:'弾力のある構成',need:['autoscale','webha'],d:'アクセス急増は15分で自動で収まり、Web全滅に連鎖しなくなる。'},
 saferel:{n:'安全なリリース',need:['canary','flags'],d:'リリース不具合が起きなくなる。'},
 dbguard:{n:'DBの守り',need:['dbmon','dbha'],d:'DBの障害の被害がさらに半分になり、DB接続数の上限に連鎖しなくなる。'},
-edge:{n:'外まわりの守り',need:['synth','isp2'],d:'証明書・DNS・回線の障害は、20分で自動で片づく。'},
+edge:{n:'外まわりの守り',need:['synth','isp2'],d:'証明書・DNS・回線の障害は、20分で自動で片づく（CDNの設定ミスは人が直す）。'},
 oncall2:{n:'強いオンコール体制',need:['oncall','esc'],d:'開発チームへの電話が10分で解決する。'},
 chatops:{n:'ChatOps',need:['statusbot','runbook'],d:'手順書どおりの対処の時間が半分になる。'},
 slo:{n:'SLO運用',need:['pm','alertclean'],d:'毎朝、エラーバジェットが8回復する。'}
@@ -1149,7 +1149,7 @@ boss:{n:'年末セールの夜',g:'決',risk:3,d:'最後の夜。0時に年末�
 
 const EV=[
 {id:'friday',who:'営業部長からのチャット',q:'明日の朝イチに新機能を出したいんだ。今夜のうちにリリースしてくれない？',
- a:{t:'受ける',s:'貸しができ、開発チームへの電話が1回増える。次の夜はリリース不具合が必ず起きる。',f:S=>{S.phones++;S.force.push('deploy')}},
+ a:{t:'受ける',s:'貸しができ、開発チームへの電話が1回増える。次の夜はリリース不具合が起きる（「安全なリリース」があれば防げる）。',f:S=>{S.phones++;S.force.push('deploy')}},
  b:{t:'断る',s:'「変更は日中に、人がそろっている時間に」。何も起きない。',f:()=>{}}},
 {id:'trial',who:'監視ツールの営業メール',q:'新しい監視ツール、1週間無料でお試しいただけます！',
  a:{t:'試してみる',s:'まだ持っていない監視カードを1枚もらえる。次の夜は設定が甘く、誤検知アラートが必ず鳴る。',f:S=>{const m=Object.keys(C).filter(k=>C[k].k==='mon'&&!S.cards.includes(k));if(m.length)addCard(m[Math.random()*m.length|0]);S.force.push('noise')}},
@@ -1270,7 +1270,7 @@ function fxAt(kind,u,node,txt){if(document.hidden)return;const [px,py]=posOf(u,n
  else burst(px,py,col,{n:18,sp:5})}
 function fxEl(el,col,o){if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;burst(r.left+r.width/2,r.top+r.height/2,col,o)}
 function fx(kind){if(kind!=='hit'||CFG.lite)return;kick(document.querySelector('#fx .flash'),'on',600);if(CFG.shake){kick(document.querySelector('.board'),'shk',460);kick(document.querySelector('#layer .sheet'),'shk',460)}}
-const saveRun=()=>{try{if(S&&!['over','win'].includes(S.phase))localStorage.setItem('irl-run3',JSON.stringify(S));else localStorage.removeItem('irl-run3')}catch(e){}};
+const saveRun=()=>{if(!S)return;try{if(!['over','win'].includes(S.phase))localStorage.setItem('irl-run3',JSON.stringify(S));else localStorage.removeItem('irl-run3')}catch(e){}};
 const loadRun=()=>{try{return JSON.parse(localStorage.getItem('irl-run3')||'null')}catch(e){return null}};
 
 function newRun(mode){return {v:3,mode,night:1,nt:'std',map:genMap(),path:[],picks:1,rested:0,newCombo:[],t:0,budget:100,maxb:100,staff:2,phones:mode==='easy'?2:1,cards:[],inc:[],uid:1,mid:1,log:[],busy:[],chat:[],hist:[],q:[],force:[],never:[],wmul:{},pen:0,penNext:0,stats:{fixed:0,chains:0,back:0,dmg:{},mttr:[],pings:0,replied:0},nl:null,phase:'title',offer:null,ev:null,evUsed:[]}}
@@ -1287,7 +1287,7 @@ const isAuto=t=>cw('auto').some(c=>c.auto.includes(t));
 const hints=()=>S.mode==='easy'||has('runbook');
 function autoAt(i){const t=i.t,cat=T[t].cat;
  if(t==='spike'&&combo('elastic'))return {at:i.born+15,by:'elastic'};
- if(cat==='edge'&&combo('edge'))return {at:i.born+20,by:'edge'};
+ if(cat==='edge'&&t!=='cdn'&&combo('edge'))return {at:i.born+20,by:'edge'};
  if(isAuto(t))return {at:i.born+45,by:null};
  if(i.rev0&&has('selfheal')){if(cat==='server'&&combo('heal'))return {at:i.born+30,by:'heal'};if(cat==='app'&&combo('rollback'))return {at:i.born+30,by:'rollback'};if(!i.sh&&i.st==='act'&&!i.work)return {at:i.born+30,by:'selfheal',mit:1}}
  return null}
@@ -1305,6 +1305,7 @@ function genMap(){const rows=[];const pool=['std','std','quiet','maint','release
 function reachable(){const r=S.path.length;if(r>=NIGHTS)return [];if(r===0)return S.map.rows[0].map((_,c)=>c);const from=S.path[r-1];return S.map.edges[r-1].filter(e=>e[0]===from).map(e=>e[1])}
 function chooseNode(c){const r=S.path.length;if(!reachable().includes(c))return;S.path.push(c);S.nt=S.map.rows[r][c];S.night=r+1;S.offer=null;S.ev=null;S.newCombo=[];startNight()}
 const clock=m=>{const a=Math.floor(m)+22*60,h=Math.floor(a/60)%24,mm=Math.floor(a%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+const tt=(x,i)=>typeof x!=='string'?x:x.replace(/\{([tsh])(-?\d+)\}/g,(_,k,o)=>{o=+o;if(!i)return o?`発生の${-o}分前`:'発生時刻';const m=Math.floor((i.born+o)/5)*5,c=clock(m);return k==='s'?c+':00':k==='h'?c:c.replace(/^0(?=\d:)/,'')});
 function dmgOf(i){if(i.st==='res')return 0;const t=T[i.t];let d=t.d*(i.esc?2:1)*((NTc().dmg||{})[t.cat]||1)*(t.cat==='db'&&combo('dbguard')?.5:1);if(i.st==='mit')d=Math.min(d,1);if(!d)return 0;return Math.max(.5,Math.round(d*mulOf(i.t)*(S.mode==='easy'?DME:DMN)*2)/2)}
 let DME=.5,DMN=.65;
 const live=()=>S.inc.filter(i=>i.st!=='res');
@@ -1320,7 +1321,7 @@ function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;
 
 /* chat */
 const ROLE={cs:{n:'サポート 木村',c:'#ff8a5b'},boss:{n:'部長',c:'#ffb21f'},exec:{n:'事業責任者',c:'#ff4d6a'},you:{n:'あなた',c:'#33c6ff'},dev:{n:'開発チーム',c:'#2ed68a'},bot:{n:'状況共有ボット',c:'#94a3ba'}};
-const CS_T={spike:'サイトが重いって問い合わせが続いてます',webdown:'サイトが開かないって電話が鳴りっぱなしです',bot:'ログインできないってお客さんがいます',disk:'今のところ問い合わせはないです',diskfull:'注文できないって電話が来ています',deploy:'注文ボタンでエラーが出るって問い合わせが来てます',leak:'ときどき遅いって声があります',oom:'注文できないって電話が来ています',slowq:'全体的に遅いって声が増えてます',connmax:'どのページもエラーになるみたいです',cert:'ブラウザに警告が出るって問い合わせが来てます',dns:'一部のお客さんだけ繋がらないみたいです',extapi:'決済できないってお客さんが怒ってます',cache:'急に遅くなったって声が増えてます',batch:'朝のレポートが間に合うか心配です',link:'西日本のお客さんから遅いって声が来てます',config:'注文できないって電話が来ています',session:'すぐログアウトされるって問い合わせが続いてます',queue:'注文確認メールが来ないって問い合わせです',ntp:'ログインできない人がいるみたいです',ratelimit:'決済が混み合ってるって出るそうです',threads:'ページが真っ白のまま開かないって声が来てます',storage:'商品の写真が出ないって問い合わせです',replag:'注文したのに履歴に出ないって声があります',deadlock:'注文がたまに失敗するって声が来てます',cdn:'マイページに他人の名前が出たって電話です。かなり怒ってます',apikey:'決済できないってお客さんが怒ってます',inode:'画像のアップロードができないって声が来てます',mail:'会員登録のメールが来ないって問い合わせです',migrate:'注文が固まって失敗するって電話が来ています',ddos:'サイトにつながらないって電話が鳴りっぱなしです',midcert:'Androidで警告が出るって問い合わせが来てます',cloudhost:'ときどき画面が固まるって声があります',autoinc:'注文が全然できないって電話が来ています'};
+const CS_T={spike:'サイトが重いって問い合わせが続いてます',webdown:'サイトが開かないって電話が鳴りっぱなしです',bot:'ログインできないってお客さんがいます',disk:'今のところ問い合わせはないです',diskfull:'注文できないって電話が来ています',deploy:'注文ボタンでエラーが出るって問い合わせが来てます',leak:'ときどき遅いって声があります',oom:'注文できないって電話が来ています',slowq:'全体的に遅いって声が増えてます',connmax:'どのページもエラーになるみたいです',cert:'ブラウザに警告が出るって問い合わせが来てます',dns:'一部のお客さんだけ繋がらないみたいです',extapi:'決済できないってお客さんが怒ってます',cache:'急に遅くなったって声が増えてます',batch:'朝のレポートが間に合うか心配です',link:'西日本のお客さんから遅いって声が来てます',config:'注文できないって電話が来ています',session:'すぐログアウトされるって問い合わせが続いてます',queue:'注文確認メールが来ないって問い合わせです',ntp:'ログインできない人がいるみたいです',ratelimit:'決済が混み合ってるって出るそうです',threads:'ページが真っ白のまま開かないって声が来てます',storage:'商品の写真が出ないって問い合わせです',replag:'注文したのに履歴に出ないって声があります',deadlock:'注文がたまに失敗するって声が来てます',cdn:'マイページに他人の名前が出たって電話です。かなり怒ってます',apikey:'決済できないってお客さんが怒ってます',inode:'画像のアップロードができないって声が来てます',mail:'会員登録のメールが来ないって問い合わせです',migrate:'注文が固まって失敗するって電話が来ています',ddos:'サイトにつながらないって電話が鳴りっぱなしです',midcert:'Androidで警告が出るって問い合わせが来てます',cloudhost:'ときどき画面が固まるって声があります',autoinc:'注文が全然できないって電話が来ています',backup:'今のところお客さんからの問い合わせはないです',agent:'今のところ問い合わせはないです'};
 const BOSS=['状況どうですか？ 一言だけでも','影響範囲はどのくらい？','原因の見込みはある？','お客さん側にはどう見えてる？','復旧の目処って立ってる？'];
 const EXEC=['まだかかる？ 朝イチの会議で説明しないといけない','SNSでも話題になってるみたい。いつ戻る？','売上への影響はどれくらい？ ざっくりでいい'];
 function say(role,tx,o){const m=Object.assign({id:S.mid++,role,tx,at:S.t},o||{});S.chat.push(m);if(S.chat.length>40)S.chat.shift();dirty('chat','ping','coach');if(m.need){S.stats.pings++;S.nl.pings++;beep(520,.09,.07);setTimeout(()=>beep(520,.09,.07),160)}return m}
@@ -1347,7 +1348,7 @@ function spawnRandom(){const t=pickType();if(t)spawn(t)}
 function freeWork(i){if(i.work&&i.work.s!=null&&S.busy[i.work.s]&&S.busy[i.work.s].u===i.u)S.busy[i.work.s]=null;i.work=null;dirty('staff')}
 function resolve(i,how){if(i.st==='res')return;freeWork(i);i.st='res';i.how=how;i.resAt=S.t;i.phoneAt=null;
  if(how!=='chain'){S.stats.mttr.push(S.t-i.born);S.nl.mttr.push(S.t-i.born);let thx=0;for(const m of S.chat)if(m.u===i.u&&m.need&&!m.done){m.done=1;m.auto=1;thx=1}
-  if(thx)say('boss','戻ったみたいだね。ありがとう！');else if(i.p1&&T[i.t].d)say('cs','問い合わせが止まりました。ありがとうございます！')}
+  if(thx)say('boss','戻ったみたいだね。ありがとう！');else if(i.p1&&T[i.t].d&&!/ないです/.test(CS_T[i.t]||''))say('cs','問い合わせが止まりました。ありがとうございます！')}
  dirty('al','map','sheet','coach')}
 function startNight(){S.t=0;S.inc=[];S.nseen={};S.chat=[];S.hist=[];S.q=[];S.pen=S.penNext;S.penNext=0;S.phase='night';
  S.busy=Array(Math.max(1,S.staff-S.pen)).fill(null);S.nl={b0:S.budget,fixed:0,dmg:0,chains:0,newT:[],hand:0,pen:0,mttr:[],pings:0,replied:0};
@@ -1445,7 +1446,7 @@ function val(i,m){const M=T[i.t].m,b=M.b,p=M.p,span=Math.abs(p-b);let v=b;
   else if(x>=0){if(M.sh==='spike')v=b+(p-b)*cl01(x/12);else if(M.sh==='step')v=b+(p-b)*cl01(x/2);else if(M.sh==='drop')v=b+(p-b)*cl01(x/6);else if(M.sh==='flap')v=(m%6)<2?p:b+(p-b)*.4}}
  if(i.resAt!=null&&m>=i.resAt&&i.how!=='chain'){const y=cl01((m-i.resAt)/8);v=v*(1-y)+b*y}
  else if(i.st==='mit'&&i.mitUntil&&m>=i.mitUntil-180)v=(v+b)/2;
- return v+(nz(i.seed,m)-.5)*span*.06}
+ v+=(nz(i.seed,m)-.5)*span*.06;return M.u==='%'?Math.min(100,Math.max(0,v)):Math.max(0,v)}
 const OVC={rps:{ddos:-700,session:900,spike:4600,webdown:-800,bot:2600,dns:-300,cert:-500},err:{config:30,apikey:6,autoinc:9,storage:3,threads:20,migrate:18,deadlock:3,deploy:8,webdown:58,diskfull:40,oom:38,connmax:30,extapi:5,cert:18,dns:12,bot:1.5,slowq:1,cache:2},p95:{threads:3500,ddos:2200,cloudhost:600,migrate:1800,session:120,replag:200,spike:900,slowq:1500,cache:900,connmax:2600,link:700,batch:450,leak:250,webdown:4000,bot:300,oom:900}};
 function ovVals(m){const o={rps:1200+(nz(7,m)-.5)*160,err:.3+nz(9,m)*.2,p95:180+nz(11,m)*40};
  if(S&&S.inc)for(const i of S.inc){if(m<i.born)continue;let f=cl01((m-i.born)/8);if(i.resAt!=null&&m>=i.resAt)f*=1-cl01((m-i.resAt)/8);else if(i.st==='mit')f*=.3;if(!f)continue;
@@ -1559,9 +1560,9 @@ function viewSheet(){const i=find(UI.open);if(!i)return '';const d=T[i.t],m=d.m,
  <div class="mini"><span class="num" id="sclk">${clock(S.t)}</span><span>エラーバジェット <b class="num" id="sbud">${Math.round(S.budget)}</b></span><span class="slow">${S.mode==='easy'?'開いている間は時間がゆっくり':''}</span></div>
  <div class="sh-h"><div>${head} <span class="cd2" data-cd="${i.u}">${whenText(i)}</span><h2>${iname(i)}</h2><div class="note num">${d.al}</div></div><button class="x" data-a="close" aria-label="閉じる">×</button></div>
  ${incArt(i)}<div class="chart"><div class="cl"><span>${m.l} · 直近40分</span><b id="scur">${fmt(cur,m)}</b></div><div id="sch">${chart(i,true)}</div><div class="cl"><span>破線: アラートの閾値 ${fmt(m.thr,m)}</span><span>${NODES[d.node]}</span></div></div>
- <p class="sym">${d.sym}</p>${out}
+ <p class="sym">${tt(d.sym,i)}</p>${out}
  ${j?`<div class="box job2"><h3>${j.who}が作業中</h3><div class="jl"><span>${j.tx}</span><b class="num" id="sjl">あと${mins(j.left)}</b></div><i class="pb big"><b id="sjp" style="width:${pct(j.p)}%"></b></i>${mgHtml(i)}</div>`:''}
- ${i.rev?`<div class="box"><h3>調査でわかったこと</h3><ul class="clues">${d.cl.map((c,k)=>`<li>${pv(c,i,k)}</li>`).join('')}</ul>${S.mode==='easy'?`<p class="mi">見立て：${d.why}</p>`:''}</div>`:`<div class="box"><h3>まだ原因がわからない</h3><p class="note" style="margin:0 0 10px">ログやグラフを調べると、原因の手がかりが出ます。調べずに対処を選ぶこともできますが、当てずっぽうです。</p><button class="btn pri" data-inv="${i.u}"${lock?' disabled':''}>調べる（${dur('inv',1,i)}分${has('logs')?' · ログ集約':''}）</button></div>`}
+ ${i.rev?`<div class="box"><h3>調査でわかったこと</h3><ul class="clues">${d.cl.map((c,k)=>`<li>${tt(pv(c,i,k),i)}</li>`).join('')}</ul>${S.mode==='easy'?`<p class="mi">見立て：${d.why}</p>`:''}</div>`:`<div class="box"><h3>まだ原因がわからない</h3><p class="note" style="margin:0 0 10px">ログやグラフを調べると、原因の手がかりが出ます。調べずに対処を選ぶこともできますが、当てずっぽうです。</p><button class="btn pri" data-inv="${i.u}"${lock?' disabled':''}>調べる（${dur('inv',1,i)}分${has('logs')?' · ログ集約':''}）</button></div>`}
  ${opts}${terms}</div></div>`}
 
 function viewDawn(){const N=S.nl;const L=S.inc;const mt=N.mttr.length?Math.round(N.mttr.reduce((a,b)=>a+b,0)/N.mttr.length):0;
@@ -1617,7 +1618,7 @@ function viewModal(){if(!UI.modal)return '';let body='';
   <div class="sr"><div><b>音</b><span>アラートや解決の音</span></div>${sg('snd',[[true,'あり'],[false,'なし']])}</div></div>`}
  else{const tab=UI.tab;
   const inc=TKEYS.map(k=>{const d=T[k];if(!META.seen[k])return `<div class="lk"><b>？？？</b>まだ出会っていない障害${d.chain?'（放置すると現れる）':''}</div>`;const fx=d.o.find(o=>o.k==='fix');
-   return `<div><b class="cxh"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#pr-${PRP[k]}"/></svg>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${d.sym}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
+   return `<div><b class="cxh"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#pr-${PRP[k]}"/></svg>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${tt(d.sym)}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
   const gl=Object.entries(G).map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('');
   const cd=Object.keys(C).map(k=>META.cards[k]?`<div><b>${C[k].n}</b>${C[k].d}</div>`:`<div class="lk"><b>？？？</b>${KN[C[k].k]}のカード</div>`).join('');
   body=`<h2 style="margin:0">図鑑</h2><div class="tabs"><button class="${tab==='inc'?'on':''}" data-tab="inc">障害 ${Object.keys(META.seen).length}/${TKEYS.length}</button><button class="${tab==='gl'?'on':''}" data-tab="gl">用語 ${Object.keys(G).length}</button><button class="${tab==='cd'?'on':''}" data-tab="cd">カード ${Object.keys(META.cards).length}/${Object.keys(C).length}</button></div><div class="cx">${tab==='inc'?inc:tab==='gl'?gl:cd}</div>`}
@@ -1672,15 +1673,15 @@ leak:'WARN  heap used 88% → 91% → 94%  rising since 3 days ago',
 oom:'ERROR kernel: Out of memory: Killed process 4121 (java)',
 slowq:'WARN  slow query 4.2s  SELECT * FROM orders WHERE user_id=?  full scan',
 connmax:'ERROR db: too many clients already  (max_connections=100)',
-cert:['ERROR TLS handshake failed: certificate has expired','ERROR x509: certificate expired at 00:00:00 JST  shop.example.jp'],
-dns:'WARN  dns: shop A record changed 22:41  → 203.0.113.99 (expected 198.51.100.10)',
+cert:['ERROR TLS handshake failed: certificate has expired','ERROR x509: certificate expired at {s0} JST  shop.example.jp'],
+dns:'WARN  dns: shop A record changed {h-20}  → 203.0.113.24 (expected 203.0.113.42)',
 bot:['WARN  POST /login 401  9,400/min from same IP, same User-Agent','WARN  POST /login 401  52,000 accounts tried from 40 IPs in 10 min'],
 extapi:'ERROR payment-gw: timeout after 30s  POST /v1/charges',
-cache:'WARN  cache hit ratio 92% → 3%  redis restarted 23:10',
+cache:'WARN  cache hit ratio 92% → 3%  redis restarted {h-3}',
 batch:'WARN  batch daily-agg started pid=812  (already running pid=640)',
 noise:'INFO  alert CPU>70% fired 214 times in 1h  all auto-resolved',
 link:'WARN  route via ISP-A: packet loss 18%  osaka edge',
-config:'ERROR app: connection refused db-primary:5433  (config pushed 23:20)',
+config:'ERROR app: connection refused db-primary:5433  (config pushed {h-10})',
 session:'WARN  session not found sid=8f2a… on web-03  (created on web-01)',
 queue:'ERROR worker: parse error msg_id=77812  restarting (attempt 42)',
 ntp:'WARN  token rejected: issued in the future (+301s)  host=app-03',
@@ -1688,11 +1689,11 @@ ratelimit:'WARN  payment-gw 429 rate limited  retry 1/3 immediately',
 threads:'WARN  worker pool exhausted 200/200  waiting on recommend-api (avg 58s)',
 backup:'ERROR backup: write failed  /backup 100% used  (90 days kept)',
 agent:'ERROR monitor-agent v7.2 crashed: config key "endpoint" not found',
-storage:'ERROR GET /images/item_1203.jpg 403 AccessDenied  (policy updated 22:50)',
+storage:'ERROR GET /images/item_1203.jpg 403 AccessDenied  (policy updated {h-10})',
 replag:'WARN  replica-1 lag 840s  long query running 61min (user=report)',
 deadlock:'ERROR Deadlock found when trying to get lock; try restarting transaction',
-cdn:'WARN  cdn: /mypage served from cache  X-Cache: HIT  (rule changed 22:30)',
-apikey:'ERROR payment-gw 401 Unauthorized: API key expired at 00:00',
+cdn:'WARN  cdn: /mypage served from cache  X-Cache: HIT  (rule changed {h-10})',
+apikey:'ERROR payment-gw 401 Unauthorized: API key expired at {h0}',
 inode:'ERROR mkstemp failed: No space left on device  (df 61% used, inodes 100%)',
 mail:'WARN  smtp 550 5.7.26 rejected: SPF check failed  (sender mail-new)',
 migrate:'WARN  Waiting for table metadata lock  ALTER TABLE orders …  (52 waiting)',
@@ -1701,6 +1702,7 @@ midcert:'WARN  ssl: unable to get local issuer certificate  (client: Android 7)'
 cloudhost:'WARN  cloud: instance web-02 scheduled for retirement  (host degraded)',
 autoinc:'ERROR Out of range value for column "id"  (orders, INT max 2147483647)'};
 const NOISE=['INFO  GET /healthz 200 2ms','INFO  cron backup-users finished in 41s','INFO  user 1832 logged in','DEBUG cache set key=top:ranking ttl=300','INFO  GET /static/app.css 304','WARN  deprecated param "sort" used by app v3.1','INFO  worker-3 heartbeat ok','INFO  mail queue: 12 sent, 0 failed','INFO  autoscaler: no change (cpu 41%)','WARN  image resize took 1.2s thumb_8812.jpg','INFO  ntp sync ok offset 0.002s','INFO  GET /api/items?page=2 200 38ms'];
+const NOFIT={ntp:['ntp sync'],mail:['mail queue'],queue:['mail queue','worker-3'],spike:['autoscaler'],ddos:['autoscaler','healthz'],bot:['logged in'],session:['logged in'],backup:['cron backup'],webdown:['healthz'],threads:['healthz'],config:['healthz'],cache:['cache set'],storage:['image resize','static/app.css'],cdn:['static/app.css'],oom:['heartbeat'],leak:['heartbeat'],cloudhost:['heartbeat'],agent:['heartbeat'],slowq:['/api/items'],connmax:['/api/items']};
 const STEPS={
 spike:['オートスケールの上限を確認する','Webサーバーを4台→8台に増やす','p95が下がったか確かめる'],
 webdown:['新しいWebサーバーを4台足す','古い4台を1台ずつ再起動する','ロードバランサーで全台が緑か確かめる'],
@@ -1741,7 +1743,7 @@ cloudhost:['クラウド会社の通知を確かめる','web-02 を振り分け�
 autoinc:['エラーの出ている列を特定する','列の型をBIGINTに変える','注文が入るか確かめる']};
 let MG_OK=.65;const MG_PEN=()=>S.mode==='easy'?3:5;
 function mgMake(i,kind,k,d){if(d<3)return null;
- if(kind==='inv'){const pool=shuffle(NOISE.slice()).slice(0,3),lg=pv(LOGL[i.t],i,7),ln=shuffle([lg,...pool]);return {kind,lines:ln,ans:ln.indexOf(lg),res:null}}
+ if(kind==='inv'){const nf=NOFIT[i.t]||[],pool=shuffle(NOISE.filter(l=>!nf.some(w=>l.includes(w)))).slice(0,3),lg=tt(pv(LOGL[i.t],i,7),i),ln=shuffle([lg,...pool]);return {kind,lines:ln,ans:ln.indexOf(lg),res:null}}
  const o=T[i.t].o[k];const st=o.k==='fix'&&STEPS[i.t]?STEPS[i.t]:['いまの数値をメモする',o.t.replace(/（.*?）/g,''),'グラフで効き目を確かめる'];
  let ord;do{ord=shuffle([0,1,2])}while(ord.join()==='0,1,2');return {kind,steps:st,ord,got:[],res:null}}
 function mgPick(u,x){const i=find(u);if(!i||!i.work||i.work.kind==='phone')return;const b=S.busy[i.work.s];if(!b||!b.mg||b.mg.res)return;const g=b.mg;
