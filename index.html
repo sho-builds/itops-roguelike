@@ -597,6 +597,28 @@ body.lowb #bg::before{opacity:1;animation:lowb 1.8s ease-in-out infinite}
 .lite .mn.can .rm,.lite .mn.sel .rm,.lite .me.on,.lite .nd.s-crit .dot,.lite .iart .q,.lite .iart .ok{filter:none}
 .lite #fxc{display:none}
 @media (prefers-reduced-motion:reduce){.al.crit,.al.crit .top .ai,.iart *{animation:none!important}}
+
+/* ===== v8 rarity ===== */
+.sheet.keep{animation:none}
+.cd.t0{--rc:#a7b0bd}.cd.t1{--rc:#3fbf5f}.cd.t2{--rc:#3b8cff}.cd.t3{--rc:#a855f7}.cd.t4{--rc:#f5a524}
+.cx .t0{--rc:#a7b0bd}.cx .t1{--rc:#3fbf5f}.cx .t2{--rc:#3b8cff}.cx .t3{--rc:#a855f7}.cx .t4{--rc:#f5a524}
+.cd[class*=" t"]{--lc:color-mix(in srgb,var(--rc) 70%,var(--ln));--rare:var(--rc)}
+.cd.t0,.cd.t1{--fill:linear-gradient(160deg,color-mix(in srgb,var(--rc) 9%,var(--p2)),var(--p1) 60%)}
+.cd.t2::before{display:none}
+.cd.t2{box-shadow:0 0 22px -10px var(--rc)}
+.cd.t3{box-shadow:0 0 28px -8px var(--rc)}
+.cd.t4{box-shadow:0 0 34px -6px var(--rc),0 0 0 1px color-mix(in srgb,var(--rc) 45%,transparent)}
+.rr{background:var(--rc,var(--rare));color:#14161c;font-weight:800;letter-spacing:.02em}
+.cd.t4 .rr{background:linear-gradient(90deg,#ffd36b,#f5a524,#ffd36b);background-size:200% 100%;animation:holo 2.4s linear infinite}
+.cx .rr{font-size:10.5px;vertical-align:2px}
+.cx>.cdx{border-left:3px solid var(--rc)}
+.scr .cards.rv .cd[class*=" t"]{animation:rvl .45s ease-out backwards}
+.scr .cards.rv .cd:nth-child(2){animation-delay:.08s}.scr .cards.rv .cd:nth-child(3){animation-delay:.16s}.scr .cards.rv .cd:nth-child(4){animation-delay:.24s}
+.scr .cards.rv .cd.t3,.scr .cards.rv .cd.t4{animation-name:rvl2;animation-duration:.7s}
+@keyframes rvl{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes rvl2{0%{opacity:0;transform:translateY(18px) scale(.9)}60%{opacity:1;transform:scale(1.03);box-shadow:0 0 60px -4px var(--rc)}}
+.lite .cd.t4 .rr,.lite .scr .cards .cd{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cd.t4 .rr,.scr .cards .cd{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1124,6 +1146,10 @@ esc:{n:'エスカレーション窓口',k:'ppl',d:'開発チームへの電話�
 statusbot:{n:'状況共有ボット',k:'ppl',d:'部長や事業責任者からの「状況どう？」に、ボットが自動で返信してくれる。',tm:'ChatOps'},
 pm:{n:'ポストモーテム文化',k:'ppl',d:'エラーバジェットの上限が15増え、15回復する。',maxb:15,tm:'ポストモーテム'}
 };
+const RT={logs:0,logrot:0,certauto:0,jobguard:0,alertclean:0,statusbot:0,cacheha:0,apm:1,infra:1,dbmon:1,synth:1,isp2:1,cb:1,runbook:1,esc:1,pm:1,webha:2,dbha:2,autoscale:2,waf:2,canary:3,flags:3,selfheal:3,oncall:4};
+const RN=['コモン','アンコモン','レア','エピック','レジェンダリー'],RC=['#a7b0bd','#3fbf5f','#3b8cff','#a855f7','#f5a524'];
+for(const k in C){C[k].rt=RT[k]||0;C[k].r=C[k].rt>=2?1:0}
+const rtCap=n=>n<=2?2:n<=4?3:4;
 const KN={mon:'監視',red:'冗長化',auto:'自動化',ppl:'人とプロセス',rest:'休む'};
 const COMBO={
 obs:{n:'オブザーバビリティ',need:['logs','apm'],d:'「調べる」が1分で終わる。'},
@@ -1139,11 +1165,11 @@ slo:{n:'SLO運用',need:['pm','alertclean'],d:'毎朝、エラーバジェット
 };
 const NT={
 std:{n:'いつもの夜',g:'夜',risk:1,d:'特別なことは起きない、ふつうの夜。',rew:'カード3枚から1枚',rate:1},
-quiet:{n:'静かな夜',g:'静',risk:0,d:'アクセスが少なく、障害も起きにくい。ひと息つける。',rew:'ふつうのカード2枚から1枚',rate:.55,offer:2},
-maint:{n:'保守作業の夜',g:'保',risk:2,d:'深夜メンテナンス。障害は少なめだが、サーバーとDBの障害が起きやすく、被害も1.5倍。',rew:'レアを含む3枚から1枚',rate:.8,dmg:{server:1.5,db:1.5},w:{server:2.5,db:2.5},force:[['disk',40]]},
-release:{n:'リリースの夜',g:'新',risk:2,d:'大型リリースの日。リリース不具合が2回来る。',rew:'レアを含む3枚から1枚',rate:1,w:{app:2},force:[['deploy',15],['deploy',240]]},
-storm:{n:'台風の夜',g:'嵐',risk:2,d:'回線・DNS・外部サービスが不安定。外まわりの障害が起きやすい。',rew:'レアを含む3枚から1枚',rate:1.1,w:{edge:3,extapi:3},force:[['link',30]]},
-campaign:{n:'キャンペーンの夜',g:'祭',risk:3,d:'テレビで紹介された。障害がとても多く、アクセス急増と攻撃が来る。混雑の被害も1.3倍。',rew:'4枚から2枚（レア2枚以上）',rate:1.5,dmg:{traffic:1.3},force:[['spike',20],['bot',90]],picks:2,offer:4,rareMin:2},
+quiet:{n:'静かな夜',g:'静',risk:0,d:'アクセスが少なく、障害も起きにくい。ひと息つける。',rew:'アンコモンまでの2枚から1枚',rate:.55,offer:2},
+maint:{n:'保守作業の夜',g:'保',risk:2,d:'深夜メンテナンス。障害は少なめだが、サーバーとDBの障害が起きやすく、被害も1.5倍。',rew:'レア以上を含む3枚から1枚',rate:.8,dmg:{server:1.5,db:1.5},w:{server:2.5,db:2.5},force:[['disk',40]]},
+release:{n:'リリースの夜',g:'新',risk:2,d:'大型リリースの日。リリース不具合が2回来る。',rew:'レア以上を含む3枚から1枚',rate:1,w:{app:2},force:[['deploy',15],['deploy',240]]},
+storm:{n:'台風の夜',g:'嵐',risk:2,d:'回線・DNS・外部サービスが不安定。外まわりの障害が起きやすい。',rew:'レア以上を含む3枚から1枚',rate:1.1,w:{edge:3,extapi:3},force:[['link',30]]},
+campaign:{n:'キャンペーンの夜',g:'祭',risk:3,d:'テレビで紹介された。障害がとても多く、アクセス急増と攻撃が来る。混雑の被害も1.3倍。',rew:'4枚から2枚（レア以上2枚）',rate:1.5,dmg:{traffic:1.3},force:[['spike',20],['bot',90]],picks:2,offer:4,rareMin:2},
 boss:{n:'年末セールの夜',g:'決',risk:3,d:'最後の夜。0時に年末セールが始まり、アクセス急増と攻撃が同時に来る。',rew:'クリア',rate:1.15,boss:1}
 };
 
@@ -1422,7 +1448,7 @@ function afterDawn(){if(S.night>=NIGHTS)return win();
  if(S.night%2===0){const pool=EV.filter(e=>!S.evUsed.includes(e.id));const e=pool[Math.random()*pool.length|0];if(e){S.ev=e.id;S.evUsed.push(e.id);S.phase='event';return}}
  makeOffer()}
 function makeOffer(){const nt=NTc(),n=nt.offer||3,rmin=nt.rareMin!=null?nt.rareMin:(nt.risk>=2?1:0);
- let pool=Object.keys(C).filter(k=>!has(k));if(nt.risk<1)pool=pool.filter(k=>!C[k].r);
+ const cap=rtCap(S.night);let pool=Object.keys(C).filter(k=>!has(k)&&C[k].rt<=cap);if(nt.risk<1)pool=pool.filter(k=>!C[k].r);
  const pick=[];if(nt.risk>=2){const comp=shuffle(pool.filter(completes));if(comp.length)pick.push(comp[0])}
  for(const k of shuffle(pool.filter(k=>C[k].r))){if(pick.filter(x=>C[x].r).length>=rmin)break;if(!pick.includes(k))pick.push(k)}
  for(const k of shuffle(pool.slice())){if(pick.length>=n)break;if(!pick.includes(k))pick.push(k)}
@@ -1576,7 +1602,7 @@ const stars=r=>r?'危険度 '+'★'.repeat(r)+'☆'.repeat(3-r):'危険度 ☆�
 function comboLines(id){return Object.keys(COMBO).filter(c=>COMBO[c].need.includes(id)).map(c=>{const o=COMBO[c].need.filter(x=>x!==id),on=S&&o.every(has),done=S&&combo(c);
  return `<span class="cb${done?' done':on?' ready':''}">${done?'コンボ成立':on?'あと1枚でコンボ！':'コンボ'}：${o.map(x=>C[x].n).join('＋')} →『${COMBO[c].n}』</span>`}).join('')}
 const cardArt=(id,k)=>`<span class="art"><svg viewBox="0 0 200 96" aria-hidden="true"><rect width="200" height="96" fill="url(#ab-${k})"/><path d="M0 70H200M0 83H200M44 58L22 96M84 58L77 96M116 58L123 96M156 58L178 96" stroke="#fff" stroke-opacity=".07"/><circle cx="100" cy="46" r="48" fill="url(#gl-${k})"/><g fill="#fff" opacity=".55"><circle cx="24" cy="18" r="1.2"/><circle cx="176" cy="26" r="1.5"/><circle cx="150" cy="12" r="1"/><circle cx="38" cy="52" r="1"/><circle cx="168" cy="60" r="1.1"/></g><ellipse cx="100" cy="84" rx="36" ry="5" fill="#000" opacity=".4"/><use href="#cd-${id}" x="66" y="10" width="68" height="68"/></svg></span>`;
-function cardHtml(id){const c=C[id];return `<button class="cd k-${c.k}${c.r?' rare':''}" data-card="${id}">${cardArt(id,c.k)}<span class="ck">${KN[c.k]}${c.r?' <span class="rr">レア</span>':''}</span><b>${c.n}</b><p>${c.d}</p>${comboLines(id)}${c.tm?`<span class="tm">用語：${c.tm}</span>`:''}</button>`}
+function cardHtml(id){const c=C[id];return `<button class="cd k-${c.k} t${c.rt}${c.r?' rare':''}" data-card="${id}">${cardArt(id,c.k)}<span class="ck">${KN[c.k]} <span class="rr">${RN[c.rt]}</span></span><b>${c.n}</b><p>${c.d}</p>${comboLines(id)}${c.tm?`<span class="tm">用語：${c.tm}</span>`:''}</button>`}
 function comboBox(ids){return ids.map(c=>`<div class="cbx"><b>コンボ成立！『${COMBO[c].n}』</b><span>${COMBO[c].need.map(x=>C[x].n).join(' ＋ ')}：${COMBO[c].d}</span></div>`).join('')}
 function viewMap(){const M=S.map,R2=reachable();if(UI.sel==null||!R2.includes(UI.sel))UI.sel=R2.length===1?R2[0]:null;
  const W=640,RH=104,H=NIGHTS*RH+26,X=(r,c)=>{const k=M.rows[r].length;return 110+(c+1)*(W-150)/(k+1)},Y=r=>48+r*RH;const cur=S.path.length;
@@ -1591,9 +1617,9 @@ function viewMap(){const M=S.map,R2=reachable();if(UI.sel==null||!R2.includes(UI
  <div class="mapw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="当番のルートマップ">${flr}${ed}${nd}</svg></div></div>
  <div class="dock mapdock"><div class="wrap">${s2?`<div class="mi2"><b>第${cur+1}夜 · ${s2.n}</b><span class="st r${s2.risk}">${stars(s2.risk)}</span><p>${s2.d}</p><p class="note">報酬：${s2.rew}</p></div><button class="btn pri big" data-a="enter">この夜に入る</button>`:`<div class="mi2"><p class="note" style="margin:0">光っている夜をタップして選んでください。</p></div>`}</div></div>`}
 function viewReward(){const nt=NTc();return `<div class="wrap scr"><p class="lead">第${S.night}夜（${nt.n}）を乗り切った · エラーバジェット ${S.budget}/${S.maxb}</p><h1>${S.picks>1?`カードを${S.picks}枚選べる`:'システムを1つ強くする'}</h1>
- <p class="lead">${nt.risk>=3?'荒れた夜を越えたごほうびに、レアカードが多めに出ています。':nt.risk>=2?'レアカードが混ざっています。':nt.risk<1?'静かな夜のあとは、ふつうのカードだけです。':''} 「あと1枚でコンボ！」のカードは、持っているカードと組んで強い効果になります。</p>
+ <p class="lead">${nt.risk>=3?'荒れた夜を越えたごほうびに、レア以上のカードが多めに出ています。':nt.risk>=2?'レア以上のカードが混ざっています。':nt.risk<1?'静かな夜のあとは、アンコモンまでのカードだけです。':''} ${rtCap(S.night)<4?`いまは${RN[rtCap(S.night)]}まで。第${S.night<=2?3:5}夜を越えると${RN[rtCap(S.night)+1]}が出はじめます。`:'レジェンダリーも出ます。'} 「あと1枚でコンボ！」のカードは、持っているカードと組んで強い効果になります。</p>
  ${comboBox(S.newCombo||[])}
- <div class="cards">${S.offer.map(cardHtml).join('')}${S.rested?'':`<button class="cd k-rest" data-card="rest">${cardArt('rest','rest')}<span class="ck">休む</span><b>ぐっすり眠る</b><p>エラーバジェットが20回復する（上限${S.maxb}）。</p></button>`}</div>
+ <div class="cards${(()=>{const k=S.night+':'+S.path.length;const f=UI.rvk!==k;UI.rvk=k;return f?' rv':''})()}">${S.offer.map(cardHtml).join('')}${S.rested?'':`<button class="cd k-rest" data-card="rest">${cardArt('rest','rest')}<span class="ck">休む</span><b>ぐっすり眠る</b><p>エラーバジェットが20回復する（上限${S.maxb}）。</p></button>`}</div>
  ${S.cards.length?`<div><p class="note">持っているカード</p><div class="deck">${S.cards.map(k=>`<span>${C[k].n}</span>`).join('')}</div></div>`:''}</div>`}
 
 function viewEvent(){const e=EV.find(x=>x.id===S.ev);return `<div class="wrap scr"><p class="lead">朝 9:00 · 帰る前にひとつ</p><h1>相談が来た</h1><div class="ev"><span class="who">${e.who}</span><q>${e.q}</q><div class="ch"><button data-ev="a"><b>${e.a.t}</b><span>${e.a.s}</span></button><button data-ev="b"><b>${e.b.t}</b><span>${e.b.s}</span></button></div></div></div>`}
@@ -1620,7 +1646,7 @@ function viewModal(){if(!UI.modal)return '';let body='';
   const inc=TKEYS.map(k=>{const d=T[k];if(!META.seen[k])return `<div class="lk"><b>？？？</b>まだ出会っていない障害${d.chain?'（放置すると現れる）':''}</div>`;const fx=d.o.find(o=>o.k==='fix');
    return `<div><b class="cxh"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#pr-${PRP[k]}"/></svg>${d.n}</b><dl><dt>アラート</dt><dd class="num">${d.al}</dd><dt>症状</dt><dd>${tt(d.sym)}</dd><dt>原因</dt><dd>${d.why}</dd><dt>直し方</dt><dd>${fx.t}</dd><dt>用語</dt><dd>${d.tm.join('、')}</dd></dl></div>`}).join('');
   const gl=Object.entries(G).map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('');
-  const cd=Object.keys(C).map(k=>META.cards[k]?`<div><b>${C[k].n}</b>${C[k].d}</div>`:`<div class="lk"><b>？？？</b>${KN[C[k].k]}のカード</div>`).join('');
+  const cd=Object.keys(C).map(k=>META.cards[k]?`<div class="cdx t${C[k].rt}"><b>${C[k].n} <span class="rr">${RN[C[k].rt]}</span></b>${C[k].d}</div>`:`<div class="cdx lk t${C[k].rt}"><b>？？？ <span class="rr">${RN[C[k].rt]}</span></b>${KN[C[k].k]}のカード</div>`).join('');
   body=`<h2 style="margin:0">図鑑</h2><div class="tabs"><button class="${tab==='inc'?'on':''}" data-tab="inc">障害 ${Object.keys(META.seen).length}/${TKEYS.length}</button><button class="${tab==='gl'?'on':''}" data-tab="gl">用語 ${Object.keys(G).length}</button><button class="${tab==='cd'?'on':''}" data-tab="cd">カード ${Object.keys(META.cards).length}/${Object.keys(C).length}</button></div><div class="cx">${tab==='inc'?inc:tab==='gl'?gl:cd}</div>`}
  return `<div class="veil" data-a="mclose"><div class="mod" role="dialog"><div class="sh-h"><div></div><button class="x" data-a="mclose" aria-label="閉じる">×</button></div>${body}</div></div>`}
 
@@ -1638,7 +1664,7 @@ function render(){let h;
  app.innerHTML=h;UI.dirty={};renderLayer();{const ph=S&&S.phase;if(ph!=='night')document.body.classList.remove('lowb');if(ph&&ph!==UI.lastPhase){if(ph==='dawn'&&UI.lastPhase==='night')banner('06:00 MORNING',`第${S.night}夜 クリア`,`${NTc().n}を乗り切った`,'good');else if(ph==='over')banner('SLO VIOLATION','エラーバジェットが尽きた',`第${S.night}夜`,'crit');else if(ph==='win')banner('ALL CLEAR','7夜を完走','あなたの当番で、サービスは守られた','good')}}if(S&&S.phase==='map'&&UI.lastPhase!=='map'){const e=app.querySelector('.mn.can');if(e&&e.scrollIntoView)setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),80)}UI.lastPhase=S&&S.phase;if(S&&S.phase==='night')paint(true);saveRun()}
 function renderLayer(){const sh=layer.querySelector('.sheet'),st=sh?sh.scrollTop:0,was=sh&&sh.dataset.u;
  layer.innerHTML=(S&&S.phase==='night'&&UI.open?viewSheet():'')+viewModal()+viewOver();
- const n=layer.querySelector('.sheet');if(n){n.dataset.u=UI.open;if(was==String(UI.open))n.scrollTop=st}}
+ const n=layer.querySelector('.sheet');if(n){n.dataset.u=UI.open;if(was==String(UI.open)){n.classList.add('keep');n.scrollTop=st}}}
 function setT(sel,tx){const e=typeof sel==='string'?app.querySelector(sel)||layer.querySelector(sel):sel;if(e&&e.textContent!==tx)e.textContent=tx}
 function paint(full){if(!S||S.phase!=='night'||!$('clk'))return;const D=UI.dirty;UI.dirty={};
  const pctb=Math.max(0,S.budget/S.maxb*100),col=pctb>50?'var(--ok)':pctb>25?'var(--warn)':'var(--crit)';
@@ -1803,7 +1829,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-o
  if(ds.fix!==undefined&&ds.u){assign(+ds.u,'fix',+ds.fix);renderLayer();paint();return}
  if(ds.phone){phone(+ds.phone);renderLayer();paint();return}
  if(ds.term){UI.term=UI.term===ds.term?null:ds.term;renderLayer();return}
- if(ds.card){const rr=t.classList.contains('rare');fxEl(t,rr?'#c58bff':'#33c6ff',{n:rr?40:22,sp:rr?7:5,rings:1,rr:rr?160:110});takeCard(ds.card);render();if(S.newCombo&&S.newCombo.length){const cb=app.querySelector('.cbx');if(cb){fxEl(cb,'#c58bff',{n:40,sp:7,rings:2,rr:180});const r=cb.getBoundingClientRect();popText(r.left+r.width/2,r.top+r.height/2,'コンボ成立！','#c58bff')}}if(S.phase==='map')scrollTo(0,0);return}
+ if(ds.card){const ct=C[ds.card]?C[ds.card].rt:0,rr=ct>=2;fxEl(t,C[ds.card]?RC[ct]:'#33c6ff',{n:[18,24,34,48,70][ct],sp:[5,5,6,7,8][ct],rings:ct>=3?2:1,rr:[100,110,150,180,220][ct]});takeCard(ds.card);render();if(S.newCombo&&S.newCombo.length){const cb=app.querySelector('.cbx');if(cb){fxEl(cb,'#c58bff',{n:40,sp:7,rings:2,rr:180});const r=cb.getBoundingClientRect();popText(r.left+r.width/2,r.top+r.height/2,'コンボ成立！','#c58bff')}}if(S.phase==='map')scrollTo(0,0);return}
  if(ds.ev){const e=EV.find(x=>x.id===S.ev);e[ds.ev].f(S);if(S.budget<=0){S.budget=0;gameOver()}else makeOffer();render();scrollTo(0,0);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.open||UI.modal)){UI.open=null;UI.modal=null;renderLayer();paint()}if(e.key===' '&&S&&S.phase==='night'&&!UI.intro&&!e.target.closest('button')){e.preventDefault();UI.paused=!UI.paused;renderLayer();paint()}});
